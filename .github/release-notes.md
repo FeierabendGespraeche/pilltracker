@@ -1,3 +1,7 @@
-**Android:** `PillTracker-….apk` auf dem Handy öffnen und installieren. Eine bereits installierte Version wird aktualisiert, alle gespeicherten Einnahmen bleiben erhalten.
+**Neu in dieser Version**
+- 25 Sprachen, wählbar in den Einstellungen (Standard: Gerätesprache); auch die Benachrichtigungen erscheinen in der gewählten Sprache
+- Hinweis zu Haftung und Zuverlässigkeit der Erinnerungen beim ersten Start und in den Einstellungen, mit Link zu den Nutzungsbedingungen
 
-**iPhone:** `PillTracker-…-iOS-unsigned.ipa` mit Sideloadly oder AltStore installieren (siehe README). Für ein Update mit derselben Apple-ID darüber installieren, nicht vorher löschen; dann bleiben die Daten erhalten.
+**Android:** `PillTracker-….apk` auf dem Handy öffnen und über die bestehende App installieren. Alle gespeicherten Einnahmen bleiben erhalten.
+
+**iPhone:** `PillTracker-…-iOS-unsigned.ipa` mit Sideloadly installieren (siehe README). Die Datei wird angehängt, sobald der iOS-Build fertig ist.

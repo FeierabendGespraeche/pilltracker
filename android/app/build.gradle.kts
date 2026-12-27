@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Must grow with every release so Android installs it as an update.
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
 
     sourceSets {
