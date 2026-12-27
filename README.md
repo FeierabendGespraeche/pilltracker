@@ -51,8 +51,8 @@ Die Regeln für die Einnahmezeiten gibt es dreimal (JavaScript, Java, Swift). De
 ## Neue Version veröffentlichen
 
 1. Versionsnummern erhöhen: `versionCode`/`versionName` in `android/app/build.gradle.kts`, `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` in `ios/project.yml`.
-2. Committen, dann einen Tag setzen, z. B. `git tag v1.3.0 && git push --tags`.
-3. GitHub baut beide Apps, testet sie (Android-Update im Emulator, iOS-Start im Simulator) und legt das Release an.
+2. Auf `main` pushen.
+3. GitHub baut beide Apps, testet sie (Android-Update im Emulator, iOS-Start im Simulator) und legt das Release `v<versionName>` an. Die iOS-Datei wird angehängt, sobald der Mac-Build fertig ist.
 
 ## Selbst bauen
 
