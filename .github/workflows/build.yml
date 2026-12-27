@@ -57,6 +57,11 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: android/ci/smoke.sh PillTracker.apk android/ci/previous-1.1.apk
+      - name: Screenshot ins Log schreiben
+        if: always()
+        run: |
+          [ -f screenshot-android.png ] || exit 0
+          echo "===SHOT-BEGIN==="; base64 -w 1000 screenshot-android.png; echo "===SHOT-END==="
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,7 +72,7 @@ jobs:
 
   ios:
     name: iOS-App bauen und im Simulator testen
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       TZ: Europe/Vienna
     steps:
@@ -121,6 +126,12 @@ jobs:
           xcrun simctl io "$UDID" screenshot ../screenshot-ios.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i pilltracker || { echo "App läuft nicht mehr"; ls ~/Library/Logs/DiagnosticReports/ || true; exit 1; }
           echo "App läuft, kein Absturz."
+      - name: Screenshot ins Log schreiben
+        if: always()
+        run: |
+          [ -f screenshot-ios.png ] || exit 0
+          sips -Z 1000 -s format jpeg screenshot-ios.png --out shot.jpg >/dev/null
+          echo "===SHOT-BEGIN==="; base64 -b 1000 -i shot.jpg; echo "===SHOT-END==="
       - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
