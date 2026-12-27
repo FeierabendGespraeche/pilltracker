@@ -56,8 +56,9 @@ jobs:
             # Android 9+ must see the new key, Android 8 the old one
             "$BT/apksigner" verify -v --print-certs out/PillTracker.apk | tee certs-new.txt
             grep -qi "df8ef954094d822263424274d93a0ee24bd0367a445b3456a4c80643d99c59f8" certs-new.txt || { echo "Neuer Schlüssel fehlt in der Signatur"; exit 1; }
-            "$BT/apksigner" verify --print-certs --min-sdk-version 26 --max-sdk-version 27 out/PillTracker.apk | tee certs-old.txt
-            grep -qi "9c9d8e6773a34d195931574994384b1a09242e60a84b689a60ebcf267e576322" certs-old.txt || { echo "Alter Schlüssel fehlt (nötig für Android 8)"; exit 1; }
+            python3 android/ci/check-signers.py out/PillTracker.apk \
+              9c9d8e6773a34d195931574994384b1a09242e60a84b689a60ebcf267e576322 \
+              df8ef954094d822263424274d93a0ee24bd0367a445b3456a4c80643d99c59f8
             echo "rotated=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Neuer Android-Schlüssel ist noch nicht als Secret hinterlegt. Die APK ist nur mit dem alten Schlüssel signiert; es wird kein Release erstellt."
