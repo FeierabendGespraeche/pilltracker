@@ -78,7 +78,7 @@ In App Store Connect bei der App, alles aus [`texte.md`](texte.md):
 2. **App Privacy**: Datenschutz-URL, dann „Get Started“ → **Nein, wir erfassen keine Daten**.
 3. **Pricing and Availability**: Preis **Kostenlos**, Länder nach Wunsch.
 4. **Version 1.2** (bzw. „iOS App“):
-   - Screenshots: Bei **6.9"** die fünf Dateien `iphone-6.9-*.jpg` hineinziehen, bei **6.3"** (falls angezeigt) die `iphone-6.3-*.jpg`.
+   - Screenshots: Bei **6.9"** die Dateien `iphone-6.9-*.jpg` aus `store/screenshots/` hineinziehen. Kleinere Größen leitet Apple daraus ab.
    - Werbetext, Beschreibung, Schlüsselwörter, Support-URL, Copyright.
    - **Build**: den hochgeladenen Build auswählen.
    - **App Review Information**: Kontakt, „Sign-in required“ aus, Notes aus `texte.md`.
@@ -126,4 +126,4 @@ Wenn du die App bisher über Sideloadly installiert hast:
 
 ## Screenshots neu erzeugen
 
-Ändert sich die Oberfläche, eine Commit-Nachricht mit `[screenshots]` pushen. Der iOS-Job erzeugt dann neue Screenshots in beiden Größen.
+Ändert sich die Oberfläche, eine Commit-Nachricht mit `[screenshots]` pushen. Der iOS-Job erzeugt dann neue Screenshots in 6.9".

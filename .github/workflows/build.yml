@@ -175,7 +175,7 @@ jobs:
           echo "===SHOT-BEGIN==="; base64 -b 1000 -i shot.jpg; echo "===SHOT-END==="
       - name: App-Store-Screenshots (nur mit [screenshots] in der Commit-Nachricht)
         if: contains(github.event.head_commit.message, '[screenshots]')
-        timeout-minutes: 35
+        timeout-minutes: 55
         continue-on-error: true   # screenshots are a bonus; the app build must not fail because of them
         working-directory: ios
         run: |
@@ -190,7 +190,8 @@ jobs:
               for x in v:
                   if re.fullmatch(want, x['name']): print(x['udid']); sys.exit()
           " "$1"; }
-          for SIZE in "6.9:iPhone 1[6-9] Pro Max" "6.3:iPhone 1[6-9] Pro"; do
+          # 6.9" is enough: App Store Connect scales it down for smaller iPhones
+          for SIZE in "6.9:iPhone 1[6-9] Pro Max"; do
             TAG=${SIZE%%:*}; U=$(pick "${SIZE#*:}")
             echo "Display $TAG: $U"
             # German region for date formats; the app language itself comes from the test data
@@ -209,9 +210,14 @@ jobs:
             for V in today meds form:m2 history stats; do
               xcrun simctl terminate "$U" $BID 2>/dev/null || true
               xcrun simctl launch "$U" $BID -ptStart "$V" -ptNoPrompt
-              sleep 12
+              sleep 15
               F=../shots/iphone-$TAG-$N-${V%%:*}
-              xcrun simctl io "$U" screenshot "$F.png"
+              # an empty page compresses to a tiny file: the web view was not ready yet, so try again
+              for TRY in 1 2 3; do
+                xcrun simctl io "$U" screenshot "$F.png"
+                [ "$(stat -f%z "$F.png")" -gt 250000 ] && break
+                echo "Bild leer, neuer Versuch"; sleep 15
+              done
               sips -s format jpeg -s formatOptions 92 "$F.png" --out "$F.jpg" >/dev/null
               sips -g pixelWidth -g pixelHeight "$F.jpg" | tail -2 | tr '\n' ' '; echo
               echo "===SHOT-BEGIN $(basename $F).jpg==="; base64 -b 1000 -i "$F.jpg"; echo "===SHOT-END==="

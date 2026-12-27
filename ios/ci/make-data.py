@@ -13,7 +13,7 @@ if mode in ("sample", "store"):
     days = 30 if mode == "sample" else 45
     start = (today - dt.timedelta(days=days)).isoformat()
     meds = [
-        {"id": "m1", "name": "Ramipril", "type": "medication", "form": "tablet_scored", "dose": "1 Tablette 5 mg", "note": "morgens", "color": "#3D72F0",
+        {"id": "m1", "name": "Ramipril", "type": "medication", "form": "tablet_scored", "dose": "1 Tablette 5 mg", "note": "nach dem Essen", "color": "#3D72F0",
          "schedule": {"kind": "daily", "times": ["07:30", "19:30"], "weekdays": [], "intervalDays": 2}},
         {"id": "m2", "name": "Vitamin D3", "type": "supplement", "form": "softgel", "dose": "1000 IE", "note": "zum Essen", "color": "#E8A92B",
          "schedule": {"kind": "daily", "times": ["08:00"], "weekdays": [], "intervalDays": 2}},
