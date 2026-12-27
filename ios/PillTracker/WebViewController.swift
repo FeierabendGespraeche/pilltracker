@@ -1,0 +1,163 @@
+import UIKit
+import UniformTypeIdentifiers
+import WebKit
+
+/// Hosts the shared user interface (index.html) and connects it to storage and reminders.
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate {
+    private(set) static weak var current: WebViewController?
+    private var web: WKWebView!
+
+    private static let paper = UIColor { t in
+        t.userInterfaceStyle == .dark ? UIColor(red: 0x11 / 255, green: 0x15 / 255, blue: 0x1A / 255, alpha: 1)
+                                      : UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
+    }
+
+    override func loadView() {
+        let ucc = WKUserContentController()
+        ucc.add(WeakHandler(self), name: "pt")
+        let cfg = WKWebViewConfiguration()
+        cfg.userContentController = ucc
+        web = WKWebView(frame: .zero, configuration: cfg)
+        web.isOpaque = false
+        web.backgroundColor = Self.paper
+        web.scrollView.backgroundColor = Self.paper
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.bounces = false
+        web.navigationDelegate = self
+        view = web
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        Self.current = self
+        loadPage()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        Reminders.requestAuthorizationIfNeeded { [weak self] in self?.pushData() }
+    }
+
+    /// The page reads its data synchronously, so it is handed over before the page script runs.
+    private func loadPage() {
+        let ucc = web.configuration.userContentController
+        ucc.removeAllUserScripts()
+        ucc.addUserScript(WKUserScript(source: bootstrapScript(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        guard let url = Bundle.main.url(forResource: "index", withExtension: "html") else { return }
+        web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    }
+
+    private func bootstrapScript() -> String {
+        let data = Store.readRaw().map(Self.js) ?? "null"
+        return """
+        window.__ptData = \(data);
+        window.__ptStatus = \(Self.js(Reminders.statusJSON()));
+        (function(){
+          function post(m){ window.webkit.messageHandlers.pt.postMessage(m); }
+          window.PillNative = {
+            load: function(){ return window.__ptData; },
+            save: function(s){ window.__ptData = s; post({cmd:'save', data:s}); },
+            status: function(){ return window.__ptStatus || '{}'; },
+            requestNotifications: function(){ post({cmd:'perm'}); },
+            openExactAlarmSettings: function(){},
+            openBatterySettings: function(){},
+            testReminder: function(){ post({cmd:'test'}); },
+            exportFile: function(name, mime, content){ post({cmd:'export', name:name, mime:mime, content:content}); },
+            importFile: function(){ post({cmd:'import'}); }
+          };
+        })();
+        """
+    }
+
+    /// A Swift string as a JavaScript string literal.
+    static func js(_ s: String) -> String {
+        guard let d = try? JSONSerialization.data(withJSONObject: s, options: [.fragmentsAllowed]),
+              let lit = String(data: d, encoding: .utf8) else { return "\"\"" }
+        return lit.replacingOccurrences(of: "\u{2028}", with: "\\u2028").replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+    }
+
+    /// Sends the current file content and status to the page and redraws it.
+    func pushData() {
+        guard isViewLoaded else { return }
+        let data = Store.readRaw().map(Self.js) ?? "null"
+        let code = "window.__ptData = \(data); window.__ptStatus = \(Self.js(Reminders.statusJSON())); window.appRefresh && appRefresh();"
+        web.evaluateJavaScript(code, completionHandler: nil)
+    }
+
+    private func pushStatus() {
+        web.evaluateJavaScript("window.__ptStatus = \(Self.js(Reminders.statusJSON()));", completionHandler: nil)
+    }
+
+    // MARK: - Messages from the page
+
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let m = message.body as? [String: Any], let cmd = m["cmd"] as? String else { return }
+        switch cmd {
+        case "save":
+            guard let s = m["data"] as? String else { return }
+            do {
+                try Store.writeRaw(s)
+            } catch {
+                return
+            }
+            Reminders.reschedule { [weak self] in self?.pushStatus() }
+        case "perm":
+            Reminders.requestOrOpenSettings { [weak self] in self?.pushStatus() }
+        case "test":
+            Reminders.scheduleTest()
+        case "export":
+            exportFile(name: m["name"] as? String ?? "export.txt", content: m["content"] as? String ?? "")
+        case "import":
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .plainText, .data], asCopy: true)
+            picker.delegate = self
+            present(picker, animated: true)
+        default:
+            break
+        }
+    }
+
+    private func exportFile(name: String, content: String) {
+        let safe = name.replacingOccurrences(of: "/", with: "-")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe)
+        do {
+            try content.data(using: .utf8)?.write(to: url, options: .atomic)
+        } catch {
+            web.evaluateJavaScript("window.onExportDone && onExportDone(false)", completionHandler: nil)
+            return
+        }
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        vc.popoverPresentationController?.sourceView = view
+        vc.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
+        vc.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+            self?.web.evaluateJavaScript("window.onExportDone && onExportDone(\(completed))", completionHandler: nil)
+        }
+        present(vc, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let url = urls.first else { return }
+        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        web.evaluateJavaScript("window.onImportFile && onImportFile(\(Self.js(text)))", completionHandler: nil)
+    }
+
+    // MARK: - Navigation
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // the app never navigates away from its own page
+        decisionHandler(navigationAction.request.url?.isFileURL == true ? .allow : .cancel)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loadPage() // rebuild with the current data
+    }
+}
+
+/// Avoids the retain cycle between WKUserContentController and the view controller.
+private final class WeakHandler: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(_ target: WKScriptMessageHandler) { self.target = target }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(ucc, didReceive: message)
+    }
+}

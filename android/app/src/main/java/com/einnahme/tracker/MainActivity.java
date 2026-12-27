@@ -1,0 +1,370 @@
+package com.einnahme.tracker;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
+
+public class MainActivity extends Activity {
+    private static final int REQ_EXPORT = 10;
+    private static final int REQ_IMPORT = 11;
+    private static WeakReference<MainActivity> current = new WeakReference<MainActivity>(null);
+
+    private WebView web;
+    private FrameLayout root;
+    private String pendingExport;
+    private int insetTop, insetBottom;
+    private float density = 1f;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        current = new WeakReference<MainActivity>(this);
+        try {
+            Notifier.ensureChannel(this);
+        } catch (Throwable e) {
+            Alarms.noteError(this, e);
+        }
+        density = getResources().getDisplayMetrics().density;
+
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int paper = night ? Color.parseColor("#11151A") : Color.parseColor("#EEF1F4");
+        try {
+            setupWindow(night);
+        } catch (Throwable e) {
+            Alarms.noteError(this, e);
+        }
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(paper);
+        web = new WebView(this);
+        web.setBackgroundColor(paper);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.addJavascriptInterface(new Bridge(), "Android");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return true; // the app never navigates away
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pushInsets();
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                return applyInsets(v, in);
+            }
+        });
+        setContentView(root);
+        web.loadUrl("file:///android_asset/index.html");
+
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            }
+        } catch (Throwable e) {
+            Alarms.noteError(this, e);
+        }
+        Alarms.rescheduleAll(this);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void setupWindow(boolean night) {
+        Window w = getWindow();
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            WindowInsetsController ctl = w.getInsetsController();
+            if (ctl != null) {
+                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                ctl.setSystemBarsAppearance(night ? 0 : light, light);
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (!night) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            w.getDecorView().setSystemUiVisibility(flags);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private WindowInsets applyInsets(View v, WindowInsets in) {
+        int top, bottom, left, right, ime;
+        if (Build.VERSION.SDK_INT >= 30) {
+            Insets bars = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets k = in.getInsets(WindowInsets.Type.ime());
+            top = bars.top; bottom = bars.bottom; left = bars.left; right = bars.right; ime = k.bottom;
+        } else {
+            top = in.getSystemWindowInsetTop(); left = in.getSystemWindowInsetLeft(); right = in.getSystemWindowInsetRight();
+            int b = in.getSystemWindowInsetBottom();
+            // older versions report the keyboard as part of the bottom inset
+            bottom = Math.min(b, (int) (64 * density));
+            ime = b > bottom ? b : 0;
+        }
+        // The keyboard shrinks the page; status and navigation bars are padded inside the page.
+        v.setPadding(left, 0, right, ime > 0 ? ime : 0);
+        insetTop = top;
+        insetBottom = ime > 0 ? 0 : bottom;
+        pushInsets();
+        return in;
+    }
+
+    private void pushInsets() {
+        if (web == null) return;
+        String js = "document.documentElement.style.setProperty('--sat','" + Math.round(insetTop / density) + "px');"
+                + "document.documentElement.style.setProperty('--sab','" + Math.round(insetBottom / density) + "px');";
+        web.evaluateJavascript(js, null);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        current = new WeakReference<MainActivity>(this);
+        if (web != null) web.evaluateJavascript("window.appRefresh && appRefresh()", null);
+        Alarms.rescheduleAll(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (current.get() == this) current = new WeakReference<MainActivity>(null);
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript("window.handleBack ? handleBack() : false", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (!"true".equals(v)) MainActivity.super.onBackPressed();
+            }
+        });
+    }
+
+    /** Called by receivers after a notification action changed the data. */
+    static void refreshIfOpen() {
+        final MainActivity a = current.get();
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (a.web != null) a.web.evaluateJavascript("window.appRefresh && appRefresh()", null);
+            }
+        });
+    }
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.evaluateJavascript(code, null);
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (requestCode == REQ_EXPORT) {
+            boolean ok = false;
+            if (uri != null && pendingExport != null) {
+                try {
+                    OutputStream out = getContentResolver().openOutputStream(uri, "wt");
+                    if (out != null) {
+                        out.write(pendingExport.getBytes(StandardCharsets.UTF_8));
+                        out.close();
+                        ok = true;
+                    }
+                } catch (Exception e) {
+                    ok = false;
+                }
+            }
+            pendingExport = null;
+            js("window.onExportDone && onExportDone(" + ok + ")");
+        } else if (requestCode == REQ_IMPORT && uri != null) {
+            try {
+                InputStream in = getContentResolver().openInputStream(uri);
+                if (in == null) return;
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+                in.close();
+                String text = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+                js("window.onImportFile && onImportFile(" + JSONObject.quote(text) + ")");
+            } catch (Exception e) {
+                js("window.onImportFile && onImportFile('')");
+            }
+        }
+    }
+
+    /** Methods the web UI calls as window.Android.*. They run on a background thread. */
+    public final class Bridge {
+        @JavascriptInterface
+        public String load() {
+            return Store.readRaw(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void save(String json) {
+            try {
+                new JSONObject(json); // never store anything that is not valid JSON
+                Store.writeRaw(MainActivity.this, json);
+                Alarms.rescheduleAll(MainActivity.this);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public String status() {
+            JSONObject o = new JSONObject();
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                o.put("notifications", nm.areNotificationsEnabled());
+                o.put("exactAlarms", Alarms.canExact(MainActivity.this));
+                o.put("batteryUnrestricted", pm.isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("platform", "android");
+                o.put("nextAlarm", Alarms.nextPlanned(MainActivity.this));
+                o.put("lastError", Alarms.lastError(MainActivity.this));
+            } catch (JSONException ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void requestNotifications() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startSafely(i);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openExactAlarmSettings() {
+            if (Build.VERSION.SDK_INT < 31) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startSafely(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+                }
+            });
+        }
+
+        @SuppressLint("BatteryLife")
+        @JavascriptInterface
+        public void openBatterySettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startSafely(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void testReminder() {
+            Alarms.scheduleTest(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void exportFile(final String name, final String mime, String content) {
+            pendingExport = content;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(mime)
+                            .putExtra(Intent.EXTRA_TITLE, name);
+                    try {
+                        startActivityForResult(i, REQ_EXPORT);
+                    } catch (Exception e) {
+                        js("window.onExportDone && onExportDone(false)");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void importFile() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*");
+                    try {
+                        startActivityForResult(i, REQ_IMPORT);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+    }
+
+    private void startSafely(Intent i) {
+        try {
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+}

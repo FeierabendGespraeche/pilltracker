@@ -1,0 +1,117 @@
+package com.einnahme.tracker;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
+
+import org.json.JSONObject;
+
+final class Notifier {
+    static final String CHANNEL = "reminders";
+    static final String TAG_PREFIX = "dose|";
+    static final int ID = 1;
+
+    private Notifier() {}
+
+    static void ensureChannel(Context c) {
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Erinnerungen", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("Erinnert dich zu den eingestellten Uhrzeiten an deine Mittel.");
+        ch.enableVibration(true);
+        ch.setShowBadge(true);
+        nm(c).createNotificationChannel(ch);
+    }
+
+    private static NotificationManager nm(Context c) {
+        return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    static String tag(String medId, String slot) {
+        return TAG_PREFIX + medId + "|" + slot;
+    }
+
+    static PendingIntent openApp(Context c) {
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent action(Context c, String action, String medId, String slot) {
+        Intent i = new Intent(c, ActionReceiver.class)
+                .setAction(action)
+                .setData(Uri.parse("einnahme://act/" + Uri.encode(medId) + "/" + Uri.encode(slot)))
+                .putExtra("med", medId)
+                .putExtra("slot", slot);
+        return PendingIntent.getBroadcast(c, 3, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static int color(JSONObject med) {
+        try {
+            return Color.parseColor(med.optString("color", "#2350C8"));
+        } catch (IllegalArgumentException e) {
+            return Color.parseColor("#2350C8");
+        }
+    }
+
+    static void showDose(Context c, JSONObject med, String slot, int attempt, JSONObject settings) {
+        ensureChannel(c);
+        String medId = med.optString("id");
+        String time = slot.length() >= 16 ? slot.substring(11, 16) : "";
+        StringBuilder text = new StringBuilder();
+        String dose = med.optString("dose", "").trim();
+        String note = med.optString("note", "").trim();
+        if (!dose.isEmpty()) text.append(dose);
+        if (!note.isEmpty()) text.append(text.length() > 0 ? ", " : "").append(note);
+        if (text.length() == 0) text.append("Zeit für deine Einnahme");
+        String sub = attempt > 0 ? "Erinnerung, geplant " + time : "Geplant " + time;
+
+        int snooze = Math.max(5, settings.optInt("snoozeMinutes", 15));
+        Icon icon = Icon.createWithResource(c, R.drawable.ic_stat_pill);
+        Notification n = new Notification.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_pill)
+                .setColor(color(med))
+                .setContentTitle(med.optString("name", "Einnahme"))
+                .setContentText(text.toString())
+                .setSubText(sub)
+                .setWhen(Schedule.slotEpoch(slot))
+                .setShowWhen(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(false)
+                .setContentIntent(openApp(c))
+                .addAction(new Notification.Action.Builder(icon, "Genommen", action(c, ActionReceiver.ACTION_TAKEN, medId, slot)).build())
+                .addAction(new Notification.Action.Builder(icon, "Später (" + snooze + " min)", action(c, ActionReceiver.ACTION_SNOOZE, medId, slot)).build())
+                .addAction(new Notification.Action.Builder(icon, "Überspringen", action(c, ActionReceiver.ACTION_SKIP, medId, slot)).build())
+                .build();
+        try {
+            nm(c).notify(tag(medId, slot), ID, n);
+        } catch (SecurityException ignored) {
+            // notifications not permitted
+        }
+    }
+
+    static void cancel(Context c, String medId, String slot) {
+        nm(c).cancel(tag(medId, slot), ID);
+    }
+
+    static void showTest(Context c) {
+        ensureChannel(c);
+        Notification n = new Notification.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_pill)
+                .setColor(Color.parseColor("#2350C8"))
+                .setContentTitle("Test-Erinnerung")
+                .setContentText("So sehen deine Erinnerungen aus. Sie funktionieren auch bei geschlossener App.")
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c))
+                .build();
+        try {
+            nm(c).notify("test", 2, n);
+        } catch (SecurityException ignored) {
+        }
+    }
+}

@@ -1,0 +1,55 @@
+# Xcode project definition. Generate the .xcodeproj with:  brew install xcodegen && xcodegen
+name: PillTracker
+options:
+  bundleIdPrefix: com.feierabendgespraeche
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # Must grow with every release so iOS installs it as an update (data is kept).
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
+targets:
+  PillTracker:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: PillTracker
+      - path: ../web/index.html
+        buildPhase: resources
+    info:
+      path: PillTracker/Info.plist
+      properties:
+        CFBundleDisplayName: Pill Tracker
+        CFBundleName: Pill Tracker
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSupportsIndirectInputEvents: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.feierabendgespraeche.pilltracker.refresh]
+    settings:
+      base:
+        # Never change the bundle identifier: iOS would treat it as a different app and
+        # the saved intakes would not carry over to the new version.
+        PRODUCT_BUNDLE_IDENTIFIER: com.feierabendgespraeche.pilltracker
+        PRODUCT_NAME: PillTracker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
