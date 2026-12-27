@@ -803,6 +803,13 @@ window.handleBack = () => {
   if(S.tab!=="today" || S.day!==today()){ S.tab="today"; S.day=today(); render(); return true; }
   return false;
 };
+// Start view for App Store screenshots (set only by the iOS app with the launch argument -ptStart)
+(function(){
+  const start = String(window.__ptStart||""); if(!start) return;
+  const [view, arg] = start.split(":");
+  if(TITLES[view]) S.tab = view; else if(view==="form") S.tab = "meds";
+  setTimeout(()=>{ if(view==="form") openMedForm(medById(arg)); else if(view==="settings") openSettings(); }, 0);
+})();
 // keep "fällig/verpasst" labels current while the app is open
 setInterval(()=>{ if(!S.sheet && S.tab==="today") render(); }, 60000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) window.appRefresh(); });

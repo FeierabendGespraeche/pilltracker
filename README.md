@@ -29,6 +29,8 @@ Apple erlaubt Apps außerhalb des App Store nur mit einer Signatur. Ohne Mac geh
 
 Mit einer kostenlosen Apple-ID läuft die Signatur nach **7 Tagen** ab. Sideloadly kann sie automatisch erneuern; sonst die IPA einfach erneut über die bestehende App installieren. Mit einem bezahlten Apple-Developer-Konto gilt sie ein Jahr.
 
+**App Store (unlisted):** Alles ist vorbereitet, damit andere die App ohne Umweg aus dem App Store laden können, nur über einen direkten Link. Dafür braucht es das Apple Developer Program. Anleitung: [`store/ANLEITUNG.md`](store/ANLEITUNG.md).
+
 ## Updates: gespeicherte Einnahmen bleiben erhalten
 
 Ein Update wird **über** die installierte App installiert, nicht vorher deinstallieren. Damit das klappt:
@@ -44,7 +46,8 @@ Die Daten liegen auf Android im privaten App-Speicher, auf iOS im Ordner „Appl
 | `web/index.html` | Die gesamte Oberfläche, gemeinsam für Android und iOS |
 | `android/` | Android-App (Java): Speicherung, Erinnerungen über AlarmManager, Benachrichtigungen |
 | `ios/` | iOS-App (Swift): Speicherung, lokale Benachrichtigungen; `project.yml` für XcodeGen |
-| `.github/workflows/build.yml` | Baut und testet beide Apps bei jedem Push, veröffentlicht bei einem Tag `v…` ein Release |
+| `store/` | Alles für den App Store: Anleitung, Texte, Screenshots, Datenschutzerklärung |
+| `.github/workflows/build.yml` | Baut und testet beide Apps bei jedem Push, legt bei neuer Versionsnummer ein Release an und lädt die iOS-App zu App Store Connect hoch (sobald die Zugangsdaten hinterlegt sind) |
 
 Die Regeln für die Einnahmezeiten gibt es dreimal (JavaScript, Java, Swift). Der iOS-Build vergleicht die Swift-Version automatisch mit der Oberfläche.
 

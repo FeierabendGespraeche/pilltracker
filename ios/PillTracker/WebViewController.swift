@@ -35,7 +35,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if Self.launchArgument("-ptNoPrompt") != nil { return } // App Store screenshots
         Reminders.requestAuthorizationIfNeeded { [weak self] in self?.pushData() }
+    }
+
+    /// Value after a launch argument, e.g. `-ptStart stats`. Only used to take App Store screenshots.
+    static func launchArgument(_ name: String) -> String? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: name) else { return nil }
+        return i + 1 < a.count ? a[i + 1] : ""
     }
 
     /// The page reads its data synchronously, so it is handed over before the page script runs.
@@ -49,7 +57,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     private func bootstrapScript() -> String {
         let data = Store.readRaw().map(Self.js) ?? "null"
+        let start = Self.launchArgument("-ptStart").map(Self.js) ?? "null"
         return """
+        window.__ptStart = \(start);
         window.__ptData = \(data);
         window.__ptStatus = \(Self.js(Reminders.statusJSON()));
         (function(){

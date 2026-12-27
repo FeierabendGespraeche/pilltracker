@@ -18,6 +18,9 @@ targets:
     scheme: {}
     sources:
       - path: PillTracker
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: PillTracker/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ../web/index.html
         buildPhase: resources
     info:
