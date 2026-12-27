@@ -7,14 +7,14 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        // Never change applicationId or the signing key: Android would then treat the app as a
-        // different one, and an update would no longer keep the saved intakes on the phone.
+        // Never change applicationId: Android would then treat the app as a different one,
+        // and an update would no longer keep the saved intakes on the phone.
         applicationId = "com.einnahme.tracker"
         minSdk = 26
         targetSdk = 35
         // Must grow with every release so Android installs it as an update.
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     sourceSets {
@@ -24,23 +24,11 @@ android {
         }
     }
 
-    // Same key as every APK installed so far, so new builds install as updates and keep the data.
-    signingConfigs {
-        create("einnahme") {
-            storeFile = rootProject.file("release.keystore")
-            storePassword = "einnahme"
-            keyAlias = "einnahme"
-            keyPassword = "einnahme"
-        }
-    }
-
+    // Release APKs are signed by the GitHub workflow with key rotation (see android/signing/README.md),
+    // so Gradle builds them unsigned. Debug builds use the default debug key.
     buildTypes {
-        getByName("debug") {
-            signingConfig = signingConfigs.getByName("einnahme")
-        }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("einnahme")
         }
     }
 

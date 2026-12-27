@@ -34,7 +34,7 @@ Mit einer kostenlosen Apple-ID läuft die Signatur nach **7 Tagen** ab. Sideload
 ## Updates: gespeicherte Einnahmen bleiben erhalten
 
 Ein Update wird **über** die installierte App installiert, nicht vorher deinstallieren. Damit das klappt:
-- **Android:** Paketname `com.einnahme.tracker` und Signaturschlüssel `android/release.keystore` dürfen sich nie ändern, `versionCode` in `android/app/build.gradle.kts` muss bei jeder Version steigen. Der Build prüft den Schlüssel automatisch.
+- **Android:** Paketname `com.einnahme.tracker` nie ändern, `versionCode` in `android/app/build.gradle.kts` bei jeder Version erhöhen. Signiert wird mit dem neuen Schlüssel aus den GitHub-Secrets plus Rotations-Nachweis, siehe [`android/signing/README.md`](android/signing/README.md). Der Build prüft die Zertifikate und testet das Update im Emulator.
 - **iOS:** Bundle-ID `com.feierabendgespraeche.pilltracker` nie ändern, `CURRENT_PROJECT_VERSION` in `ios/project.yml` erhöhen, mit derselben Apple-ID installieren.
 
 Die Daten liegen auf Android im privaten App-Speicher, auf iOS im Ordner „Application Support“ der App. Beide bleiben bei Updates unberührt. Vor einem Handywechsel trotzdem unter ⚙ eine Sicherung exportieren.
