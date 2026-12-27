@@ -8,7 +8,7 @@ Was schon fertig ist:
 - Der GitHub-Workflow signiert und lädt hoch, sobald die Zugangsdaten hinterlegt sind (Job „iOS-App zu App Store Connect hochladen“).
 - Texte, Prüfer-Hinweise und Antrag: [`texte.md`](texte.md)
 - Screenshots in den geforderten Größen: [`screenshots/`](screenshots)
-- Datenschutzerklärung und Support-Seite: [`datenschutz.html`](datenschutz.html)
+- Datenschutzerklärung, Nutzungsbedingungen und Support-Seite: Ordner [`docs/`](../docs) (GitHub Pages)
 
 ---
 
@@ -84,12 +84,11 @@ In App Store Connect bei der App, alles aus [`texte.md`](texte.md):
    - **App Review Information**: Kontakt, „Sign-in required“ aus, Notes aus `texte.md`.
    - **Version Release**: **„Manually release this version“** wählen. Wichtig: So geht die App nach der Prüfung nicht öffentlich online, bevor „unlisted“ genehmigt ist.
 
-### Datenschutz-Seite veröffentlichen
+### Datenschutz- und Support-Seite
 
-Die Support- und Datenschutz-URL muss öffentlich erreichbar sein. In `datenschutz.html` zuerst die Platzhalter in eckigen Klammern ersetzen (Name, E-Mail, ggf. Anschrift). Dann eine der Möglichkeiten:
-
-- **Claude bitten**, die Seite als Artifact zu veröffentlichen. Den Link kannst du dann für „alle mit Link“ freigeben.
-- Ein **öffentliches** GitHub-Repository nur für diese Seite anlegen und GitHub Pages einschalten. Bei privaten Repositorys gibt es Pages nur mit einem kostenpflichtigen GitHub-Plan.
+Beide liegen auf der Projekt-Website (GitHub Pages, siehe README):
+- Datenschutz: `https://feierabendgespraeche.github.io/pilltracker/privacy.html`
+- Support: `https://feierabendgespraeche.github.io/pilltracker/`
 
 ## 8. EU-Händlerstatus (Digital Services Act)
 

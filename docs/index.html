@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pill Tracker – Medikamente und Nahrungsergänzungen im Blick</title>
+<meta name="description" content="Kostenlose App für Android und iPhone: Erinnerungen mit „Genommen“-Button, Einnahme-Verlauf und Statistik. Ohne Konto, ohne Werbung, alle Daten bleiben auf dem Gerät.">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Pill Tracker</a>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button data-set="de" aria-pressed="true">DE</button><button data-set="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1 data-en="Never wonder again whether you took it.">Nie mehr rätseln, ob du sie schon genommen hast.</h1>
+      <p class="lead" data-en="Pill Tracker reminds you of your medications and supplements and records when you took what. One tap on the notification is enough.">Pill Tracker erinnert dich an Medikamente und Nahrungsergänzungen und hält fest, wann du was genommen hast. Ein Tipp auf die Mitteilung genügt.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/FeierabendGespraeche/pilltracker/releases/latest">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 9.4l1.6-2.8a.4.4 0 0 0-.7-.4l-1.6 2.8a9.7 9.7 0 0 0-7.6 0L7.6 6.2a.4.4 0 0 0-.7.4l1.6 2.8A8.9 8.9 0 0 0 3.6 16.6h16.8a8.9 8.9 0 0 0-2.9-7.2zM8.5 14a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8zm7 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>
+          <span><small data-en="Download for">Laden für</small>Android</span></a>
+        <a class="btn secondary" href="#download">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>
+          <span><small data-en="For">Für</small>iPhone</span></a>
+      </div>
+      <ul class="facts">
+        <li data-en="Free">Kostenlos</li>
+        <li data-en="No account, no ads">Ohne Konto, ohne Werbung</li>
+        <li data-en="Data stays on your phone">Daten bleiben auf dem Handy</li>
+        <li data-en="25 languages">25 Sprachen</li>
+      </ul>
+    </div>
+    <div class="phone"><img src="img/shot-1.jpg" alt="Tagesansicht von Pill Tracker" data-en-alt="Pill Tracker day view"></div>
+  </div>
+</div>
+
+<div class="strip" aria-hidden="true"><div class="row" id="strip"></div></div>
+
+<div class="wrap">
+  <section>
+    <h2 data-en="Your day at a glance">Dein Tag auf einen Blick</h2>
+    <p class="sub" data-en="Each pill you take is pressed out of the blister strip. What is still due, what was missed and what comes next is visible immediately.">Jede genommene Tablette wird aus dem Blister gedrückt. Was noch fällig ist, was verpasst wurde und was als Nächstes kommt, siehst du sofort.</p>
+    <div class="shots">
+      <figure><img src="img/shot-1.jpg" alt="" loading="lazy"><figcaption data-en="Today: what's due and what's done">Heute: was fällig ist, was erledigt ist</figcaption></figure>
+      <figure><img src="img/shot-2.jpg" alt="" loading="lazy"><figcaption data-en="All medications and supplements">Alle Medikamente und Nahrungsergänzungen</figcaption></figure>
+      <figure><img src="img/shot-3.jpg" alt="" loading="lazy"><figcaption data-en="Dose, note, colour and schedule">Dosis, Hinweis, Farbe und Rhythmus</figcaption></figure>
+      <figure><img src="img/shot-4.jpg" alt="" loading="lazy"><figcaption data-en="Every dose with time and deviation">Jede Einnahme mit Uhrzeit und Abweichung</figcaption></figure>
+      <figure><img src="img/shot-5.jpg" alt="" loading="lazy"><figcaption data-en="Adherence, calendar and streak">Einnahmetreue, Kalender und Serie</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="What it does">Was die App kann</h2>
+    <div class="features">
+      <div style="--c:#3D72F0"><h3 data-en="Reminders you can answer">Erinnerungen zum Antworten</h3>
+        <p data-en="“Taken”, “Later” or “Skip” right in the notification. If you don't respond, it reminds you again – interval and count are up to you.">„Genommen“, „Später“ oder „Überspringen“ direkt in der Mitteilung. Reagierst du nicht, erinnert sie erneut – Abstand und Anzahl bestimmst du.</p></div>
+      <div style="--c:#E8A92B"><h3 data-en="Any schedule">Jeder Rhythmus</h3>
+        <p data-en="Daily, on certain weekdays, every few days or as needed. Several times per day, with an optional end date.">Täglich, an bestimmten Wochentagen, alle paar Tage oder bei Bedarf. Mehrere Uhrzeiten pro Tag, optional mit Enddatum.</p></div>
+      <div style="--c:#26A06E"><h3 data-en="History and statistics">Verlauf und Statistik</h3>
+        <p data-en="Every dose with time and deviation from the plan, adherence in percent and a calendar. Export as CSV, e.g. for your doctor's appointment.">Jede Einnahme mit Uhrzeit und Abweichung vom Plan, Einnahmetreue in Prozent und Kalender. Export als CSV, etwa für den Arzttermin.</p></div>
+      <div style="--c:#8A5FD3"><h3 data-en="Private by design">Privat von Grund auf</h3>
+        <p data-en="No account, no server, no tracking. Everything stays on your device; you decide when to export a backup.">Kein Konto, kein Server, kein Tracking. Alles bleibt auf deinem Gerät; Sicherungen exportierst du selbst, wenn du willst.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2 data-en="Download">Herunterladen</h2>
+    <div class="dl">
+      <div class="box">
+        <h3>Android</h3>
+        <p data-en="Download the APK on your phone and open it. Updates install over the existing app, your data is kept.">APK auf dem Handy herunterladen und öffnen. Updates werden über die bestehende App installiert, deine Daten bleiben erhalten.</p>
+        <a class="btn primary" href="https://github.com/FeierabendGespraeche/pilltracker/releases/latest" data-en="Latest version (APK)">Neueste Version (APK)</a>
+      </div>
+      <div class="box">
+        <h3>iPhone</h3>
+        <p data-en="Coming to the App Store. Until then the app can be installed with Sideloadly – see the guide on GitHub.">Kommt in den App Store. Bis dahin lässt sich die App mit Sideloadly installieren – Anleitung auf GitHub.</p>
+        <a class="btn secondary" href="https://github.com/FeierabendGespraeche/pilltracker#iphone" data-en="Install guide">Anleitung</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="insert">
+      <h3 data-en="Please read">Bitte beachten</h3>
+      <p data-en="Pill Tracker is a memory aid, not a medical device. It gives no medical advice and does not replace advice from a doctor or pharmacist.">Pill Tracker ist eine Gedächtnisstütze und kein Medizinprodukt. Die App gibt keine medizinischen Empfehlungen und ersetzt keine ärztliche oder pharmazeutische Beratung.</p>
+      <p data-en="Reminders may not arrive or may arrive late, for example if notifications are off or the phone is saving power. Do not rely on this app alone for important medication.">Erinnerungen können ausbleiben oder verspätet kommen, etwa wenn Benachrichtigungen aus sind oder das Handy Energie spart. Verlass dich bei wichtigen Medikamenten nicht allein auf diese App.</p>
+      <p><a href="terms.html" data-en="Terms of use">Nutzungsbedingungen</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <nav>
+      <a href="privacy.html" data-en="Privacy">Datenschutz</a>
+      <a href="terms.html" data-en="Terms of use">Nutzungsbedingungen</a>
+      <a href="https://github.com/FeierabendGespraeche/pilltracker">GitHub</a>
+      <a href="https://github.com/FeierabendGespraeche/pilltracker/issues" data-en="Support and contact">Support und Kontakt</a>
+    </nav>
+    <div data-en="This page loads nothing from third parties and sets no cookies.">Diese Seite lädt nichts von Dritten und setzt keine Cookies.</div>
+  </footer>
+</div>
+
+<script>
+/* blister strip */
+(function(){
+  const colors=["#3D72F0","#E8A92B","#26A06E","#DE587A","#8A5FD3","#3AB0C4","#F07C2E"];
+  const row=document.getElementById("strip"); let h="";
+  for(let i=0;i<40;i++){
+    const c=colors[i%colors.length], out=i%3===1;
+    h+=`<span class="pk ${out?"out":""} ${i===4?"pop":""}"><i><b style="background:${c}"></b><b style="background:${c}"></b></i></span>`;
+  }
+  row.innerHTML=h;
+})();
+/* DE / EN */
+(function(){
+  const els=[...document.querySelectorAll("[data-en]")];
+  els.forEach(el=>el.dataset.de=el.innerHTML);
+  function set(lang){
+    els.forEach(el=>el.innerHTML = lang==="en" ? el.dataset.en : el.dataset.de);
+    document.querySelectorAll("[data-en-alt]").forEach(el=>{ if(!el.dataset.deAlt) el.dataset.deAlt=el.alt; el.alt = lang==="en"? el.dataset.enAlt : el.dataset.deAlt; });
+    document.documentElement.lang=lang;
+    document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.set===lang));
+    try{ localStorage.setItem("pt-lang", lang); }catch(e){}
+  }
+  document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>set(b.dataset.set));
+  let saved=null; try{ saved=localStorage.getItem("pt-lang"); }catch(e){}
+  set(saved || ((navigator.language||"").toLowerCase().startsWith("de") ? "de" : "en"));
+})();
+</script>
+</body>
+</html>

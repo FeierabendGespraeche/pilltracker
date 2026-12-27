@@ -1,63 +1,76 @@
-# Pill Tracker
+<p align="center">
+  <img src="docs/img/icon.png" width="112" alt="Pill Tracker">
+</p>
 
-Medikamenten- und Nahrungsergänzungs-Tracker für **Android** und **iPhone**. Erinnert zu festen Uhrzeiten und speichert, wann was eingenommen wurde. Alle Daten bleiben auf dem jeweiligen Gerät, es gibt keinen Server und kein Konto.
+<h1 align="center">Pill Tracker</h1>
 
-## Funktionen
+<p align="center">
+  <b>Nie mehr rätseln, ob du sie schon genommen hast.</b><br>
+  Erinnerungen für Medikamente und Nahrungsergänzungen – mit „Genommen“ direkt in der Mitteilung.<br>
+  Für Android und iPhone · kostenlos · ohne Konto · ohne Werbung · 25 Sprachen
+</p>
 
-- Beliebig viele Mittel, jeweils mit Farbe, Dosis und Hinweis (z. B. „zum Essen“)
-- Rhythmen: täglich, bestimmte Wochentage, alle X Tage oder bei Bedarf; mehrere Uhrzeiten pro Tag, optionales Enddatum
-- Erinnerungen mit den Buttons **Genommen**, **Später** und **Überspringen**; ohne Reaktion kommt die Erinnerung erneut (Abstand und Anzahl einstellbar)
-- Verlauf aller Einnahmen mit Uhrzeit und Abweichung von der geplanten Zeit, als CSV exportierbar
-- Statistik: Einnahmetreue, Kalender der letzten 6 Wochen, Auswertung pro Mittel
-- Sicherung exportieren und wieder laden (z. B. beim Handywechsel)
+<p align="center">
+  <a href="https://github.com/FeierabendGespraeche/pilltracker/releases/latest"><b>⬇ Android-App laden</b></a> ·
+  <a href="#iphone"><b>iPhone</b></a> ·
+  <a href="https://feierabendgespraeche.github.io/pilltracker/"><b>Website</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/shot-1.jpg" width="19%" alt="Heute">
+  <img src="docs/img/shot-2.jpg" width="19%" alt="Meine Mittel">
+  <img src="docs/img/shot-3.jpg" width="19%" alt="Mittel bearbeiten">
+  <img src="docs/img/shot-4.jpg" width="19%" alt="Verlauf">
+  <img src="docs/img/shot-5.jpg" width="19%" alt="Statistik">
+</p>
+
+## Was die App kann
+
+- **Erinnerungen zum Antworten:** „Genommen“, „Später“ oder „Überspringen“ direkt in der Mitteilung. Ohne Reaktion kommt die Erinnerung erneut; Abstand und Anzahl sind einstellbar.
+- **Jeder Rhythmus:** täglich, bestimmte Wochentage, alle X Tage oder bei Bedarf. Mehrere Uhrzeiten pro Tag, optionales Enddatum.
+- **Tagesansicht als Blister:** Jede genommene Tablette ist „herausgedrückt“. Verpasste Einnahmen sind markiert, vergessene Einträge lassen sich nachtragen.
+- **Verlauf und Statistik:** jede Einnahme mit Uhrzeit und Abweichung vom Plan, Einnahmetreue, Kalender, Serie. Export als CSV.
+- **Privat:** kein Konto, kein Server, kein Tracking. Alle Daten bleiben auf dem Gerät, Sicherungen exportierst du selbst.
+- **25 Sprachen**, wählbar in den Einstellungen: Deutsch, English, Español, Français, Italiano, Português, Nederlands, Polski, Čeština, Magyar, Hrvatski, Română, Türkçe, Русский, Українська, Ελληνικά, Svenska, Dansk, Norsk, Suomi, 中文, 日本語, 한국어, العربية, हिन्दी.
+
+> **Hinweis:** Pill Tracker ist eine Gedächtnisstütze und kein Medizinprodukt. Erinnerungen können ausbleiben oder verspätet kommen. Bei wichtigen Medikamenten nicht allein auf die App verlassen. [Nutzungsbedingungen](https://feierabendgespraeche.github.io/pilltracker/terms.html) · [Datenschutz](https://feierabendgespraeche.github.io/pilltracker/privacy.html)
 
 ## Installieren
 
-Die fertigen Dateien liegen unter **[Releases](../../releases)**.
-
 ### Android
-1. `PillTracker-….apk` auf dem Handy herunterladen und öffnen.
+1. Unter **[Releases](https://github.com/FeierabendGespraeche/pilltracker/releases/latest)** die Datei `PillTracker-….apk` auf dem Handy herunterladen und öffnen.
 2. „Installation aus dieser Quelle zulassen“ erlauben. Falls Play Protect warnt: „Weitere Details“ → „Trotzdem installieren“.
-3. Beim ersten Start Benachrichtigungen erlauben, dann unter ⚙ die Test-Erinnerung auslösen.
+3. Hinweis bestätigen, Benachrichtigungen erlauben, unter ⚙ die Test-Erinnerung auslösen.
+
+Updates einfach über die installierte App installieren. Die gespeicherten Einnahmen bleiben erhalten.
 
 ### iPhone
-Apple erlaubt Apps außerhalb des App Store nur mit einer Signatur. Ohne Mac geht das am einfachsten mit **[Sideloadly](https://sideloadly.io)** (Windows oder Mac) und einer normalen Apple-ID:
-1. Sideloadly installieren, iPhone per Kabel verbinden.
-2. `PillTracker-…-iOS-unsigned.ipa` hineinziehen, Apple-ID eingeben, „Start“.
-3. Am iPhone: Einstellungen → Allgemein → VPN & Geräteverwaltung → der Apple-ID vertrauen. Bei iOS 16 und neuer außerdem Einstellungen → Datenschutz & Sicherheit → Entwicklermodus einschalten.
-4. App öffnen und Benachrichtigungen erlauben.
+Der Weg in den App Store ist vorbereitet ([Anleitung](store/ANLEITUNG.md)). Bis dahin lässt sich die App mit **[Sideloadly](https://sideloadly.io)** (Windows oder Mac) und einer Apple-ID installieren:
+1. iPhone per Kabel verbinden, `PillTracker-…-iOS-unsigned.ipa` aus den Releases in Sideloadly ziehen, Apple-ID eingeben, „Start“.
+2. Am iPhone: Einstellungen → Allgemein → VPN & Geräteverwaltung → Entwickler vertrauen; ab iOS 16 zusätzlich Datenschutz & Sicherheit → Entwicklermodus.
 
-Mit einer kostenlosen Apple-ID läuft die Signatur nach **7 Tagen** ab. Sideloadly kann sie automatisch erneuern; sonst die IPA einfach erneut über die bestehende App installieren. Mit einem bezahlten Apple-Developer-Konto gilt sie ein Jahr.
+Mit einer kostenlosen Apple-ID muss die App alle 7 Tage neu signiert werden (Sideloadly kann das automatisch).
 
-**App Store (unlisted):** Alles ist vorbereitet, damit andere die App ohne Umweg aus dem App Store laden können, nur über einen direkten Link. Dafür braucht es das Apple Developer Program. Anleitung: [`store/ANLEITUNG.md`](store/ANLEITUNG.md).
-
-## Updates: gespeicherte Einnahmen bleiben erhalten
-
-Ein Update wird **über** die installierte App installiert, nicht vorher deinstallieren. Damit das klappt:
-- **Android:** Paketname `com.einnahme.tracker` nie ändern, `versionCode` in `android/app/build.gradle.kts` bei jeder Version erhöhen. Signiert wird mit dem neuen Schlüssel aus den GitHub-Secrets plus Rotations-Nachweis, siehe [`android/signing/README.md`](android/signing/README.md). Der Build prüft die Zertifikate und testet das Update im Emulator.
-- **iOS:** Bundle-ID `com.feierabendgespraeche.pilltracker` nie ändern, `CURRENT_PROJECT_VERSION` in `ios/project.yml` erhöhen, mit derselben Apple-ID installieren.
-
-Die Daten liegen auf Android im privaten App-Speicher, auf iOS im Ordner „Application Support“ der App. Beide bleiben bei Updates unberührt. Vor einem Handywechsel trotzdem unter ⚙ eine Sicherung exportieren.
-
-## Aufbau
+## Für Entwickler
 
 | Ordner | Inhalt |
 |---|---|
-| `web/index.html` | Die gesamte Oberfläche, gemeinsam für Android und iOS |
-| `android/` | Android-App (Java): Speicherung, Erinnerungen über AlarmManager, Benachrichtigungen |
+| `web/` | Die gesamte Oberfläche (`index.html`) und alle Übersetzungen (`i18n.js`), gemeinsam für Android und iOS |
+| `android/` | Android-App (Java): Speicherung, Erinnerungen über AlarmManager, Benachrichtigungen. Signatur: [`android/signing/`](android/signing/README.md) |
 | `ios/` | iOS-App (Swift): Speicherung, lokale Benachrichtigungen; `project.yml` für XcodeGen |
-| `store/` | Alles für den App Store: Anleitung, Texte, Screenshots, Datenschutzerklärung |
-| `.github/workflows/build.yml` | Baut und testet beide Apps bei jedem Push, legt bei neuer Versionsnummer ein Release an und lädt die iOS-App zu App Store Connect hoch (sobald die Zugangsdaten hinterlegt sind) |
+| `docs/` | Website (GitHub Pages) mit Datenschutz und Nutzungsbedingungen |
+| `store/` | Alles für den App Store: Anleitung, Texte, Screenshots |
+| `.github/workflows/build.yml` | Baut und testet beide Apps bei jedem Push |
 
-Die Regeln für die Einnahmezeiten gibt es dreimal (JavaScript, Java, Swift). Der iOS-Build vergleicht die Swift-Version automatisch mit der Oberfläche.
+**Was der Build bei jedem Push prüft:**
+- Android im Emulator: Update über die Vorversionen und App-Start; eine nur mit dem alten Schlüssel signierte APK muss abgelehnt werden.
+- iOS im Simulator: App-Start, Daten nach Update, Erinnerungszeiten gegen die Oberfläche (Swift ↔ JavaScript).
 
-## Neue Version veröffentlichen
+**Neue Version veröffentlichen:**
+1. `versionCode`/`versionName` in `android/app/build.gradle.kts` und `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` in `ios/project.yml` erhöhen.
+2. Auf `main` pushen. GitHub legt das Release `v<versionName>` an, mit APK und iOS-Datei.
+3. Mit `[screenshots]` in der Commit-Nachricht entstehen neue App-Store-Screenshots.
 
-1. Versionsnummern erhöhen: `versionCode`/`versionName` in `android/app/build.gradle.kts`, `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` in `ios/project.yml`.
-2. Auf `main` pushen.
-3. GitHub baut beide Apps, testet sie (Android-Update im Emulator, iOS-Start im Simulator) und legt das Release `v<versionName>` an. Die iOS-Datei wird angehängt, sobald der Mac-Build fertig ist.
+**Daten bei Updates:** Paketname `com.einnahme.tracker` (Android) und Bundle-ID `com.feierabendgespraeche.pilltracker` (iOS) nie ändern. Android-Releases werden mit dem Schlüssel aus den GitHub-Secrets signiert.
 
-## Selbst bauen
-
-- **Android:** Ordner `android/` in Android Studio öffnen und „Run“ drücken.
-- **iOS (Mac):** `brew install xcodegen`, dann in `ios/` den Befehl `xcodegen` ausführen und `PillTracker.xcodeproj` in Xcode öffnen. Unter „Signing & Capabilities“ das eigene Team wählen.
+**Selbst bauen:** Android: Ordner `android/` in Android Studio öffnen. iOS (Mac): `brew install xcodegen`, in `ios/` den Befehl `xcodegen` ausführen und das Projekt in Xcode öffnen.

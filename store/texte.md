@@ -46,6 +46,9 @@ VERLAUF UND STATISTIK
 • Einnahmetreue in Prozent, Kalender der letzten Wochen und Auswertung pro Mittel
 • Export als CSV-Datei, z. B. für den Arzttermin
 
+IN DEINER SPRACHE
+• 25 Sprachen, frei wählbar in den Einstellungen
+
 DEINE DATEN BLEIBEN BEI DIR
 • Kein Konto, keine Werbung, keine Analyse
 • Alle Daten liegen nur auf deinem iPhone
@@ -64,9 +67,10 @@ Medikamente,Tabletten,Erinnerung,Einnahme,Vitamine,Nahrungsergänzung,Pillen,Tag
 
 | Feld | Inhalt |
 |---|---|
-| Support-URL | Adresse der veröffentlichten `datenschutz.html` (enthält auch den Kontakt) |
-| Datenschutzrichtlinie-URL | dieselbe Adresse |
-| Marketing-URL | leer lassen |
+| Support-URL | `https://feierabendgespraeche.github.io/pilltracker/` |
+| Datenschutzrichtlinie-URL | `https://feierabendgespraeche.github.io/pilltracker/privacy.html` |
+| Marketing-URL | `https://feierabendgespraeche.github.io/pilltracker/` |
+| Lizenzvertrag (EULA) | Standard-EULA von Apple lassen; die Nutzungsbedingungen ergänzen ihn: `https://feierabendgespraeche.github.io/pilltracker/terms.html` |
 
 ## App-Datenschutz („Datenschutzetiketten“)
 
@@ -95,8 +99,10 @@ Native iOS features used:
 - Background app refresh (BGTaskScheduler) to keep planning reminders ahead within the 64-notification limit
 - Share sheet for exporting the history as CSV and a backup as JSON, document picker for restoring a backup
 
+The app is available in 25 languages (Settings > Sprache/Language). On first launch it shows a short notice that it is a memory aid, not a medical device, which must be accepted.
+
 How to test:
-1. Allow notifications on first launch.
+1. Accept the notice and allow notifications on first launch.
 2. Tab "Mittel" > "Hinzufügen": enter a name, choose "Täglich" and set a time 2 minutes ahead, tap "Speichern".
 3. Lock the device. When the reminder arrives, long-press it and tap "Genommen".
 4. Open the app: the dose is marked as taken on "Heute" and listed under "Verlauf".
