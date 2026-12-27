@@ -5,7 +5,7 @@ Ziel: Andere installieren Pill Tracker ganz normal aus dem App Store, aber nur �
 Was schon fertig ist:
 
 - Die iOS-App ist für den Store vorbereitet (Privacy Manifest, Exportkonformität, Icon, Versionsnummern).
-- Der GitHub-Workflow signiert und lädt hoch, sobald die Zugangsdaten hinterlegt sind (Job „iOS-App zu App Store Connect hochladen“).
+- Der GitHub-Workflow signiert und lädt hoch, sobald die Zugangsdaten hinterlegt sind (Job „iOS-App zu App Store Connect hochladen“). Gebaut wird mit Xcode 26, das Apple seit April 2026 für Uploads verlangt.
 - Texte, Prüfer-Hinweise und Antrag: [`texte.md`](texte.md)
 - Screenshots in den geforderten Größen: [`screenshots/`](screenshots)
 - Datenschutzerklärung, Nutzungsbedingungen und Support-Seite: Ordner [`docs/`](../docs) (GitHub Pages)
@@ -74,10 +74,10 @@ Ab jetzt passiert das automatisch bei jeder neuen Version (siehe „Updates“ u
 
 In App Store Connect bei der App, alles aus [`texte.md`](texte.md):
 
-1. **App Information**: Untertitel, Kategorien, Inhaltsrechte, Altersfreigabe.
+1. **App Information**: Untertitel, Kategorien, Inhaltsrechte, Altersfreigabe (Fragebogen: überall „None“/„No“; die App gibt keine medizinischen Ratschläge, sie erinnert nur).
 2. **App Privacy**: Datenschutz-URL, dann „Get Started“ → **Nein, wir erfassen keine Daten**.
 3. **Pricing and Availability**: Preis **Kostenlos**, Länder nach Wunsch.
-4. **Version 1.2** (bzw. „iOS App“):
+4. **iOS App** → aktuelle Version (z. B. 1.7):
    - Screenshots: Bei **6.9"** die Dateien `iphone-6.9-*.jpg` aus `store/screenshots/` hineinziehen. Kleinere Größen leitet Apple daraus ab.
    - Werbetext, Beschreibung, Schlüsselwörter, Support-URL, Copyright.
    - **Build**: den hochgeladenen Build auswählen.
@@ -88,7 +88,7 @@ In App Store Connect bei der App, alles aus [`texte.md`](texte.md):
 
 Beide liegen auf der Projekt-Website (GitHub Pages, siehe README):
 - Datenschutz: `https://feierabendgespraeche.github.io/pilltracker/privacy.html`
-- Support: `https://feierabendgespraeche.github.io/pilltracker/`
+- Support: `https://feierabendgespraeche.github.io/pilltracker/help.html`
 
 ## 8. EU-Händlerstatus (Digital Services Act)
 
@@ -99,7 +99,7 @@ Apple veröffentlicht die Kontaktdaten von „Händlern“ (Trader) auf der Stor
 ## 9. Einreichen und „unlisted“ beantragen
 
 1. **Add for Review** → **Submit**.
-2. Direkt danach den Antrag stellen: <https://developer.apple.com/support/unlisted-app-distribution/> (Texte in `texte.md`).
+2. Direkt danach den Antrag stellen (nur der Kontoinhaber kann das Formular öffnen): <https://developer.apple.com/support/unlisted-app-distribution/> (Texte in `texte.md`).
 3. Nach der Freigabe stellt Apple die App auf „Unlisted“ um und schickt dir den Link. Erst dann in App Store Connect **Release this version** klicken.
 4. Den Link teilen. Andere öffnen ihn am iPhone und tippen auf **Laden**.
 
