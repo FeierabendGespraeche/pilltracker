@@ -149,7 +149,7 @@ jobs:
       - name: Verschlüsselung Swift gegen Oberfläche und Android vergleichen
         working-directory: ios
         run: |
-          swiftc -O PillTracker/Crypto.swift ci/crypto-check.swift -o /tmp/cryptocheck
+          swiftc -O PillTracker/Crypto.swift ci/cryptocheck/main.swift -o /tmp/cryptocheck
           /tmp/cryptocheck ../ci/crypto-vector.json
       - name: Für iPhone bauen (unsigniert)
         working-directory: ios
@@ -295,7 +295,8 @@ jobs:
   release-ios:
     name: iOS-App an Release anhängen
     needs: [ios, release]
-    if: needs.release.outputs.created == 'true'
+    # for a new release, or when the release of this version still has no iOS file (e.g. the iOS build failed the first time)
+    if: always() && needs.ios.result == 'success' && needs.release.result == 'success' && needs.release.outputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -307,6 +308,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=${{ needs.release.outputs.tag }}
+          if [ "${{ needs.release.outputs.created }}" != "true" ] && gh release view "$V" --json assets -q '.assets[].name' -R "$GITHUB_REPOSITORY" | grep -q '\.ipa$'; then
+            echo "Release $V hat schon eine iOS-Datei."; exit 0
+          fi
           cp dl/PillTracker-unsigned.ipa "PillTracker-${V}-iOS-unsigned.ipa"
           gh release upload "$V" "PillTracker-${V}-iOS-unsigned.ipa" --clobber -R "$GITHUB_REPOSITORY"
 
