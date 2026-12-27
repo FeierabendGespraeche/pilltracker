@@ -71,6 +71,12 @@ nav.tabs .ico{display:grid;place-items:center;width:56px;height:30px;border-radi
 .pocket .pill i{flex:1}
 .pocket .pill i:last-child{filter:saturate(.55) brightness(1.18)}
 .pocket.taken .pill{transform:scale(.4);opacity:0}
+.pocket svg.pill{box-shadow:none;border-radius:0;overflow:visible;width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));transition:transform .35s ease, opacity .35s ease}
+.ficon{flex:none;display:block;overflow:visible}
+.forms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.form-btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;padding:0}
+.form-btn[aria-pressed="true"]{border:2px solid var(--ink);background:var(--surface)}
+.form-name{font-weight:500;color:var(--ink)}
 .pocket.taken::after{content:"";position:absolute;inset:5px 8px;border-radius:10px;border:1.5px dashed var(--ink-3);opacity:.6}
 .pocket.skipped .pill{opacity:.25;filter:grayscale(1)}
 .pocket.missed{outline:2px solid var(--bad);outline-offset:1px}
@@ -175,8 +181,8 @@ h2.sec{font-size:15px;font-weight:600;color:var(--ink-2);margin:22px 0 10px}
 .row{display:flex;gap:8px;align-items:center}
 .seg.full{display:flex;width:100%}
 .seg.full button{flex:1;padding:9px 4px}
-.swatches{display:flex;gap:10px;flex-wrap:wrap}
-.swatch{width:36px;height:36px;border-radius:18px;border:3px solid transparent}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:17px;border:3px solid transparent}
 .swatch[aria-pressed="true"]{border-color:var(--ink)}
 .times{display:flex;flex-direction:column;gap:8px}
 .times .row .input{flex:1}
@@ -380,6 +386,28 @@ function scheduleText(med){
   if(sc.kind==="interval"){ const n=sc.intervalDays|0; return n<=1 ? t("sched_daily",{times}) : tn("sched_every", n, {times}); }
   return t("sched_daily", {times});
 }
+/* ---------- Dosage form icons (24x24, coloured with the med's colour) ---------- */
+const HL = 'fill="#fff" fill-opacity=".38"';
+const FORMS = {
+  capsule:'<g transform="rotate(-45 12 12)"><path d="M12 6.5H8.5a5.5 5.5 0 0 0 0 11H12z"/><path d="M12 6.5h3.5a5.5 5.5 0 0 1 0 11H12z" fill-opacity=".55"/></g>',
+  tablet_round:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="6" '+HL.replace('.38','.22')+'/>',
+  tablet_oval:'<ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="7.2" ry="3.8" transform="rotate(-30 12 12)" '+HL.replace('.38','.22')+'/>',
+  tablet_scored:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/>',
+  softgel:'<ellipse cx="12" cy="12" rx="9" ry="6.6" transform="rotate(-35 12 12)" fill-opacity=".85"/><ellipse cx="9.2" cy="9.4" rx="2.8" ry="1.4" transform="rotate(-35 9.2 9.4)" fill="#fff" fill-opacity=".6"/>',
+  drops:'<path d="M12 2.5c3.3 4.3 6.5 8 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 10.5 8.7 6.8 12 2.5z"/><path d="M9.2 14.5a3 3 0 0 0 2.6 2.9" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  liquid:'<rect x="9" y="2" width="6" height="3.2" rx=".8" fill-opacity=".55"/><path d="M8.6 6h6.8l1.6 3.2V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.2z"/><rect x="9" y="12" width="6" height="5" rx=".8" '+HL+'/>',
+  injection:'<g transform="rotate(-45 12 12)"><rect x="6" y="9" width="10" height="6" rx="1.2"/><rect x="2.5" y="11" width="3.5" height="2" fill-opacity=".55"/><rect x="1.5" y="8.8" width="1.6" height="6.4" rx=".6" fill-opacity=".55"/><rect x="16" y="11.3" width="6.5" height="1.4" rx=".7" fill-opacity=".55"/><path d="M9 9v3M12 9v3" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/></g>',
+  inhaler:'<rect x="8.5" y="1.5" width="6" height="9" rx="2" fill-opacity=".55"/><path d="M7.5 9h8.5a1 1 0 0 1 1 1v6h3a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H9a2.5 2.5 0 0 1-2.5-2.5V10a1 1 0 0 1 1-1z"/>',
+  spray:'<path d="M10.6 2h2.8l.6 4.5h-4z" fill-opacity=".55"/><rect x="8" y="7.5" width="8" height="2.2" rx=".6" fill-opacity=".55"/><path d="M8 11h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><rect x="9.5" y="14" width="5" height="4" rx=".8" '+HL+'/>',
+  cream:'<g transform="rotate(-40 12 12)"><path d="M3 7.5h12.5l3.5 2.5v4l-3.5 2.5H3z"/><rect x="19" y="10.3" width="3.2" height="3.4" rx=".7" fill-opacity=".55"/><path d="M5 7.5v9" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/></g>',
+  patch:'<g transform="rotate(-35 12 12)"><rect x="2" y="7" width="20" height="10" rx="4"/><rect x="8" y="9" width="8" height="6" rx="1.2" '+HL+'/></g>',
+  powder:'<path d="M5 4.5l1.75-1.5L8.5 4.5l1.75-1.5L12 4.5l1.75-1.5L15.5 4.5l1.75-1.5L19 4.5v15l-1.75 1.5-1.75-1.5-1.75 1.5L12 19.5l-1.75 1.5-1.75-1.5-1.75 1.5L5 19.5z"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>'
+};
+const FORM_KEYS = Object.keys(FORMS);
+function formOf(m){ return m && FORMS[m.form] ? m.form : "capsule"; }
+function formIcon(form, color, size, cls){
+  return `<svg class="ficon ${cls||""}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor" style="color:${color}" aria-hidden="true">${FORMS[form]||FORMS.capsule}</svg>`;
+}
 function medById(id){ return S.data.meds.find(m=>m.id===id); }
 function colorOf(id, fallback){ const m=medById(id); return m? m.color : (fallback||"#6B7684"); }
 
@@ -422,7 +450,8 @@ function renderToday(){
     const pockets = doses.map(x=>{
       const st=doseState(x,now);
       const cls = st==="taken"?"taken":st==="skipped"?"skipped":st==="missed"?"missed":"";
-      return `<span class="pocket ${cls}" title="${esc(x.time+" "+x.med.name)}">${pillHtml(x.med.color)}</span>`;
+      const inner = formOf(x.med)==="capsule" ? pillHtml(x.med.color) : formIcon(formOf(x.med), x.med.color, 24, "pill");
+      return `<span class="pocket ${cls}" title="${esc(x.time+" "+x.med.name)}">${inner}</span>`;
     }).join("");
     let line;
     const open = doses.filter(x=>!x.entry);
@@ -462,7 +491,7 @@ function renderToday(){
                   <button class="more" data-act="doseMenu" data-med="${x.med.id}" data-slot="${x.slot}" aria-label="${esc(t("more_options"))}">⋮</button>`;
       }
       const meta = [x.med.dose, x.med.note].filter(Boolean).map(esc).join(", ");
-      h += `<div class="dose ${st==="missed"?"missed":""}"><span class="dot" style="background:${x.med.color}"></span>
+      h += `<div class="dose ${st==="missed"?"missed":""}">${formIcon(formOf(x.med), x.med.color, 26)}
         <div class="body"><div class="name">${esc(x.med.name)}</div>${meta?`<div class="meta">${meta}</div>`:""}${state}</div>${action}</div>`;
     }
     h += `</div></div>`;
@@ -472,14 +501,14 @@ function renderToday(){
   const prn = d.meds.filter(m=>m.active!==false && m.schedule.kind==="asneeded");
   if(prn.length && date===td){
     h += `<h2 class="sec">${esc(t("prn_section"))}</h2><div class="prn">` +
-      prn.map(m=>`<button data-act="prn" data-med="${m.id}"><i style="background:${m.color}"></i>${esc(m.name)}</button>`).join("") + `</div>`;
+      prn.map(m=>`<button data-act="prn" data-med="${m.id}">${formIcon(formOf(m), m.color, 20)}${esc(m.name)}</button>`).join("") + `</div>`;
   }
   // Other entries that day (as-needed, or from changed/deleted schedules)
   const slots = new Set(doses.map(x=>x.slot));
   const extra = d.log.filter(l=> ymd(new Date(l.takenAt))===date && !slots.has(l.slot)).sort((a,b)=>a.takenAt-b.takenAt);
   if(extra.length){
     h += `<h2 class="sec">${esc(t("other_intakes"))}</h2>` + extra.map(l=>`<button class="extra" data-act="entry" data-id="${l.id}">
-      <span class="dot" style="background:${colorOf(l.medId)}"></span><span class="num" style="font-weight:700">${hm(l.takenAt)}</span>
+      ${formIcon(formOf(medById(l.medId)), colorOf(l.medId), 18)}<span class="num" style="font-weight:700">${hm(l.takenAt)}</span>
       <span style="flex:1">${esc(l.medName)}${l.dose?`<span style="color:var(--ink-2)">, ${esc(l.dose)}</span>`:""}</span>
       <span class="state ${l.status==="taken"?"ok":"mute"}">${esc(t(l.status==="taken"?"st_taken":"st_skipped"))}</span></button>`).join("");
   }
@@ -494,7 +523,7 @@ function renderMeds(){
     const meta=[scheduleText(m), m.dose].filter(Boolean).map(esc).join(", ");
     const tags = (m.type==="supplement"?`<span class="tag">${esc(t("tag_supp"))}</span>`:"") + (m.active===false?`<span class="tag">${esc(t("tag_paused"))}</span>`:"") + (m.remind===false && m.schedule.kind!=="asneeded"?`<span class="tag">${esc(t("tag_noremind"))}</span>`:"");
     return `<button class="med ${m.active===false?"paused":""}" data-act="editMed" data-med="${m.id}">
-      <span class="dot" style="background:${m.color}"></span>
+      ${formIcon(formOf(m), m.color, 32)}
       <span class="body"><div class="name">${esc(m.name)}${tags}</div><div class="meta">${meta}</div>${m.endDate?`<div class="meta">${esc(t("until",{date:niceDate(m.endDate)}))}</div>`:""}</span></button>`;
   }).join("") + `</div><div style="height:80px"></div>
   <button class="fab" data-act="newMed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${esc(t("add"))}</button>`;
@@ -518,7 +547,7 @@ function renderHistory(){
     else meta.push(esc(t("as_needed_lc")));
     if(l.status==="skipped") meta.push(esc(t("st_skipped")));
     h += `<button class="hist" data-act="entry" data-id="${l.id}"><span class="t num">${l.status==="skipped"?"–":hm(l.takenAt)}</span>
-      <span class="dot" style="background:${colorOf(l.medId)}"></span>
+      ${formIcon(formOf(medById(l.medId)), colorOf(l.medId), 20)}
       <span class="body"><div>${esc(l.medName)}</div><div class="meta">${meta.join(", ")}</div></span></button>`;
   }
   if(list.length>400) h += `<p class="note">${esc(t("older_in_csv"))}</p>`;
@@ -715,7 +744,7 @@ function openEntry(id){
 function openMedForm(med){
   const isNew=!med;
   const m = med ? JSON.parse(JSON.stringify(med)) : {
-    id:uid(), name:"", type:"medication", dose:"", note:"", color:COLORS[S.data.meds.length%COLORS.length],
+    id:uid(), name:"", type:"medication", form:"capsule", dose:"", note:"", color:COLORS[S.data.meds.length%COLORS.length],
     schedule:{kind:"daily", times:["08:00"], weekdays:[1,2,3,4,5], intervalDays:2}, startDate:today(), endDate:"", remind:true, active:true, createdAt:Date.now()
   };
   m.schedule.times = m.schedule.times && m.schedule.times.length ? m.schedule.times : ["08:00"];
@@ -730,6 +759,7 @@ function openMedForm(med){
     <div class="field"><label for="f-name">${esc(t("f_name"))}</label><input id="f-name" class="input" value="${esc(m.name)}" placeholder="${esc(t("ph_name"))}" autocomplete="off"></div>
     <div class="field"><div class="lbl">${esc(t("f_type"))}</div><div class="seg full" data-g="type">
       <button data-v="medication" aria-pressed="${m.type!=="supplement"}">${esc(t("type_med"))}</button><button data-v="supplement" aria-pressed="${m.type==="supplement"}">${esc(t("type_supp"))}</button></div></div>
+    <div class="field"><div class="lbl">${esc(t("f_form"))}: <span class="form-name">${esc(t("form_"+formOf(m)))}</span></div><div class="forms">${FORM_KEYS.map(f=>`<button class="form-btn" data-form="${f}" aria-pressed="${formOf(m)===f}" aria-label="${esc(t("form_"+f))}" title="${esc(t("form_"+f))}">${formIcon(f, m.color, 28)}</button>`).join("")}</div></div>
     <div class="field"><label for="f-dose">${esc(t("f_dose"))}</label><input id="f-dose" class="input" value="${esc(m.dose)}" placeholder="${esc(t("ph_dose"))}"></div>
     <div class="field"><label for="f-note">${esc(t("f_note"))}</label><input id="f-note" class="input" value="${esc(m.note)}" placeholder="${esc(t("ph_note"))}"></div>
     <div class="field"><div class="lbl">${esc(t("f_color"))}</div><div class="swatches">${COLORS.map(c=>`<button class="swatch" style="background:${c}" data-color="${c}" aria-label="${esc(t("f_color"))} ${c}" aria-pressed="${m.color===c}"></button>`).join("")}</div></div>
@@ -763,6 +793,7 @@ function openMedForm(med){
       if(g==="type"){ m.type=b.dataset.v; mount(sh); }
       else if(g==="kind"){ m.schedule.kind=b.dataset.v; mount(sh); }
       else if(b.dataset.color){ m.color=b.dataset.color; mount(sh); }
+      else if(b.dataset.form){ m.form=b.dataset.form; mount(sh); }
       else if(b.dataset.wd){ const w=+b.dataset.wd, s=m.schedule.weekdays; m.schedule.weekdays = s.includes(w)? s.filter(x=>x!==w) : s.concat(w).sort(); mount(sh); }
       else if(b.dataset.rm){ m.schedule.times.splice(+b.dataset.rm,1); mount(sh); }
       else if(b.dataset.x==="addTime"){ const last=m.schedule.times[m.schedule.times.length-1]||"08:00"; const hh=(parseInt(last)+4)%24; m.schedule.times.push(pad(hh)+last.slice(2)); mount(sh); }

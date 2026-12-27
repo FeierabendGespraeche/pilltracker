@@ -110,7 +110,7 @@ jobs:
   ios:
     name: iOS-App bauen und im Simulator testen
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 100
     env:
       TZ: Europe/Vienna
     steps:
@@ -173,7 +173,8 @@ jobs:
           echo "===SHOT-BEGIN==="; base64 -b 1000 -i shot.jpg; echo "===SHOT-END==="
       - name: App-Store-Screenshots (nur mit [screenshots] in der Commit-Nachricht)
         if: contains(github.event.head_commit.message, '[screenshots]')
-        timeout-minutes: 25
+        timeout-minutes: 35
+        continue-on-error: true   # screenshots are a bonus; the app build must not fail because of them
         working-directory: ios
         run: |
           APP=simbuild/Build/Products/Debug-iphonesimulator/PillTracker.app

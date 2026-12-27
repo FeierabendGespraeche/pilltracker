@@ -13,15 +13,15 @@ if mode in ("sample", "store"):
     days = 30 if mode == "sample" else 45
     start = (today - dt.timedelta(days=days)).isoformat()
     meds = [
-        {"id": "m1", "name": "Ramipril", "type": "medication", "dose": "1 Tablette 5 mg", "note": "morgens", "color": "#3D72F0",
+        {"id": "m1", "name": "Ramipril", "type": "medication", "form": "tablet_scored", "dose": "1 Tablette 5 mg", "note": "morgens", "color": "#3D72F0",
          "schedule": {"kind": "daily", "times": ["07:30", "19:30"], "weekdays": [], "intervalDays": 2}},
-        {"id": "m2", "name": "Vitamin D3", "type": "supplement", "dose": "1000 IE", "note": "zum Essen", "color": "#E8A92B",
+        {"id": "m2", "name": "Vitamin D3", "type": "supplement", "form": "softgel", "dose": "1000 IE", "note": "zum Essen", "color": "#E8A92B",
          "schedule": {"kind": "daily", "times": ["08:00"], "weekdays": [], "intervalDays": 2}},
-        {"id": "m3", "name": "Magnesium", "type": "supplement", "dose": "400 mg", "note": "", "color": "#26A06E",
+        {"id": "m3", "name": "Magnesium", "type": "supplement", "form": "tablet_round", "dose": "400 mg", "note": "", "color": "#26A06E",
          "schedule": {"kind": "daily", "times": ["21:00"], "weekdays": [], "intervalDays": 2}},
-        {"id": "m5", "name": "Omega-3", "type": "supplement", "dose": "2 Kapseln", "note": "zum Mittagessen", "color": "#3AB0C4",
+        {"id": "m5", "name": "Omega-3", "type": "supplement", "form": "capsule", "dose": "2 Kapseln", "note": "zum Mittagessen", "color": "#3AB0C4",
          "schedule": {"kind": "weekdays", "times": ["12:30"], "weekdays": [1, 2, 3, 4, 5], "intervalDays": 2}},
-        {"id": "m4", "name": "Ibuprofen", "type": "medication", "dose": "400 mg", "note": "", "color": "#DE587A",
+        {"id": "m4", "name": "Ibuprofen", "type": "medication", "form": "tablet_oval", "dose": "400 mg", "note": "", "color": "#DE587A",
          "schedule": {"kind": "asneeded", "times": [], "weekdays": [], "intervalDays": 2}},
     ]
     for m in meds:
