@@ -20,8 +20,10 @@ final class Notifier {
     private Notifier() {}
 
     static void ensureChannel(Context c) {
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Erinnerungen", NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("Erinnert dich zu den eingestellten Uhrzeiten an deine Mittel.");
+        // Re-creating an existing channel only updates its name and description (e.g. after a language change).
+        JSONObject settings = Store.settings(Store.read(c));
+        NotificationChannel ch = new NotificationChannel(CHANNEL, I18n.t(c, settings, "n_channel"), NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(I18n.t(c, settings, "n_channel_desc"));
         ch.enableVibration(true);
         ch.setShowBadge(true);
         nm(c).createNotificationChannel(ch);
@@ -66,15 +68,15 @@ final class Notifier {
         String note = med.optString("note", "").trim();
         if (!dose.isEmpty()) text.append(dose);
         if (!note.isEmpty()) text.append(text.length() > 0 ? ", " : "").append(note);
-        if (text.length() == 0) text.append("Zeit für deine Einnahme");
-        String sub = attempt > 0 ? "Erinnerung, geplant " + time : "Geplant " + time;
+        if (text.length() == 0) text.append(I18n.t(c, settings, "n_default"));
+        String sub = I18n.t(c, settings, attempt > 0 ? "n_reminder" : "n_planned", "time", time);
 
         int snooze = Math.max(5, settings.optInt("snoozeMinutes", 15));
         Icon icon = Icon.createWithResource(c, R.drawable.ic_stat_pill);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_pill)
                 .setColor(color(med))
-                .setContentTitle(med.optString("name", "Einnahme"))
+                .setContentTitle(med.optString("name", "Pill Tracker"))
                 .setContentText(text.toString())
                 .setSubText(sub)
                 .setWhen(Schedule.slotEpoch(slot))
@@ -83,9 +85,9 @@ final class Notifier {
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(false)
                 .setContentIntent(openApp(c))
-                .addAction(new Notification.Action.Builder(icon, "Genommen", action(c, ActionReceiver.ACTION_TAKEN, medId, slot)).build())
-                .addAction(new Notification.Action.Builder(icon, "Später (" + snooze + " min)", action(c, ActionReceiver.ACTION_SNOOZE, medId, slot)).build())
-                .addAction(new Notification.Action.Builder(icon, "Überspringen", action(c, ActionReceiver.ACTION_SKIP, medId, slot)).build())
+                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_taken"), action(c, ActionReceiver.ACTION_TAKEN, medId, slot)).build())
+                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_later", "n", String.valueOf(snooze)), action(c, ActionReceiver.ACTION_SNOOZE, medId, slot)).build())
+                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_skip"), action(c, ActionReceiver.ACTION_SKIP, medId, slot)).build())
                 .build();
         try {
             nm(c).notify(tag(medId, slot), ID, n);
@@ -100,11 +102,12 @@ final class Notifier {
 
     static void showTest(Context c) {
         ensureChannel(c);
+        JSONObject settings = Store.settings(Store.read(c));
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_pill)
                 .setColor(Color.parseColor("#2350C8"))
-                .setContentTitle("Test-Erinnerung")
-                .setContentText("So sehen deine Erinnerungen aus. Sie funktionieren auch bei geschlossener App.")
+                .setContentTitle(I18n.t(c, settings, "n_test_title"))
+                .setContentText(I18n.t(c, settings, "n_test_body"))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setContentIntent(openApp(c))

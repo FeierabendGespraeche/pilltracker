@@ -261,6 +261,7 @@ public class MainActivity extends Activity {
                 new JSONObject(json); // never store anything that is not valid JSON
                 Store.writeRaw(MainActivity.this, json);
                 Alarms.rescheduleAll(MainActivity.this);
+                Notifier.ensureChannel(MainActivity.this); // channel name follows the chosen language
             } catch (Exception ignored) {
             }
         }
@@ -312,6 +313,18 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     startSafely(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                }
+            });
+        }
+
+        /** Opens a web page (terms of use) in the browser. Only https links. */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startSafely(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 }
             });
         }

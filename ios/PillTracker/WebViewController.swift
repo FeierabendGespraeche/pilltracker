@@ -60,6 +60,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let start = Self.launchArgument("-ptStart").map(Self.js) ?? "null"
         return """
         window.__ptStart = \(start);
+        window.__ptDeviceLang = \(Self.js(Locale.preferredLanguages.first ?? "en"));
         window.__ptData = \(data);
         window.__ptStatus = \(Self.js(Reminders.statusJSON()));
         (function(){
@@ -73,7 +74,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             openBatterySettings: function(){},
             testReminder: function(){ post({cmd:'test'}); },
             exportFile: function(name, mime, content){ post({cmd:'export', name:name, mime:mime, content:content}); },
-            importFile: function(){ post({cmd:'import'}); }
+            importFile: function(){ post({cmd:'import'}); },
+            openUrl: function(url){ post({cmd:'open', url:url}); }
           };
         })();
         """
@@ -117,6 +119,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             Reminders.scheduleTest()
         case "export":
             exportFile(name: m["name"] as? String ?? "export.txt", content: m["content"] as? String ?? "")
+        case "open":
+            if let s = m["url"] as? String, s.hasPrefix("https://"), let url = URL(string: s) {
+                UIApplication.shared.open(url)
+            }
         case "import":
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .plainText, .data], asCopy: true)
             picker.delegate = self

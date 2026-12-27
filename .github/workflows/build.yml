@@ -110,6 +110,7 @@ jobs:
   ios:
     name: iOS-App bauen und im Simulator testen
     runs-on: macos-latest
+    timeout-minutes: 60
     env:
       TZ: Europe/Vienna
     steps:
@@ -172,6 +173,7 @@ jobs:
           echo "===SHOT-BEGIN==="; base64 -b 1000 -i shot.jpg; echo "===SHOT-END==="
       - name: App-Store-Screenshots (nur mit [screenshots] in der Commit-Nachricht)
         if: contains(github.event.head_commit.message, '[screenshots]')
+        timeout-minutes: 25
         working-directory: ios
         run: |
           APP=simbuild/Build/Products/Debug-iphonesimulator/PillTracker.app
@@ -188,18 +190,17 @@ jobs:
           for SIZE in "6.9:iPhone 1[6-9] Pro Max" "6.3:iPhone 1[6-9] Pro"; do
             TAG=${SIZE%%:*}; U=$(pick "${SIZE#*:}")
             echo "Display $TAG: $U"
-            # fresh device in German, so no earlier permission prompt and German date formats
-            xcrun simctl shutdown "$U" 2>/dev/null || true
-            xcrun simctl erase "$U"
-            xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
-            xcrun simctl spawn "$U" defaults write -g AppleLanguages -array de-AT de
-            xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT
-            xcrun simctl shutdown "$U"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
-            sleep 60   # let first-boot system banners come and go
+            # German region for date formats; the app language itself comes from the test data
+            xcrun simctl boot "$U" 2>/dev/null || true
+            xcrun simctl bootstatus "$U" -b
+            xcrun simctl spawn "$U" defaults write -g AppleLanguages -array de-AT de || true
+            xcrun simctl spawn "$U" defaults write -g AppleLocale de_AT || true
+            sleep 45   # let first-boot system banners come and go
+            xcrun simctl uninstall "$U" $BID 2>/dev/null || true   # also removes an earlier permission prompt
             xcrun simctl install "$U" "$APP"
             C=$(xcrun simctl get_app_container "$U" $BID data)
             mkdir -p "$C/Library/Application Support"
-            TZ=UTC python3 ci/make-data.py store > "$C/Library/Application Support/data.json"
+            TZ=UTC python3 ci/make-data.py store de > "$C/Library/Application Support/data.json"
             xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
             N=1
             for V in today meds form:m2 history stats; do

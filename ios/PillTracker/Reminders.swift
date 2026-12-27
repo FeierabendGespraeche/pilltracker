@@ -89,10 +89,10 @@ enum Reminders {
         let snoozed: Bool
     }
 
-    static func registerCategories(snoozeMinutes: Int) {
-        let taken = UNNotificationAction(identifier: actionTaken, title: "Genommen", options: [])
-        let later = UNNotificationAction(identifier: actionSnooze, title: "Später (\(snoozeMinutes) min)", options: [])
-        let skip = UNNotificationAction(identifier: actionSkip, title: "Überspringen", options: [])
+    static func registerCategories(_ settings: JSON, snoozeMinutes: Int) {
+        let taken = UNNotificationAction(identifier: actionTaken, title: I18n.t(settings, "n_taken"), options: [])
+        let later = UNNotificationAction(identifier: actionSnooze, title: I18n.t(settings, "n_later", ["n": String(snoozeMinutes)]), options: [])
+        let skip = UNNotificationAction(identifier: actionSkip, title: I18n.t(settings, "n_skip"), options: [])
         let cat = UNNotificationCategory(identifier: category, actions: [taken, later, skip], intentIdentifiers: [], options: [])
         center.setNotificationCategories([cat])
     }
@@ -107,7 +107,7 @@ enum Reminders {
             let d = Store.read()
             let settings = Store.settings(d)
             let snoozeMin = max(5, jsonInt(settings["snoozeMinutes"]) ?? 15)
-            registerCategories(snoozeMinutes: snoozeMin)
+            registerCategories(settings, snoozeMinutes: snoozeMin)
             let plan = buildPlan(d, now: Date())
 
             center.removeAllPendingNotificationRequests()
@@ -116,7 +116,7 @@ enum Reminders {
             let errLock = NSLock()
             for p in plan {
                 group.enter()
-                center.add(request(for: p)) { err in
+                center.add(request(for: p, settings)) { err in
                     if let err = err { errLock.lock(); errors.append(err.localizedDescription); errLock.unlock() }
                     group.leave()
                 }
@@ -179,14 +179,14 @@ enum Reminders {
         return Array(out.prefix(maxPending))
     }
 
-    private static func request(for p: Planned) -> UNNotificationRequest {
+    private static func request(for p: Planned, _ settings: JSON) -> UNNotificationRequest {
         let c = UNMutableNotificationContent()
-        c.title = p.med["name"] as? String ?? "Einnahme"
+        c.title = p.med["name"] as? String ?? "Pill Tracker"
         let time = String(p.slot.dropFirst(11).prefix(5))
-        c.subtitle = p.attempt > 0 || p.snoozed ? "Erinnerung, geplant \(time)" : "Geplant \(time)"
+        c.subtitle = I18n.t(settings, p.attempt > 0 || p.snoozed ? "n_reminder" : "n_planned", ["time": time])
         let parts = [p.med["dose"] as? String ?? "", p.med["note"] as? String ?? ""]
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        c.body = parts.isEmpty ? "Zeit für deine Einnahme" : parts.joined(separator: ", ")
+        c.body = parts.isEmpty ? I18n.t(settings, "n_default") : parts.joined(separator: ", ")
         c.sound = .default
         c.categoryIdentifier = category
         c.threadIdentifier = p.medId + "|" + p.slot
@@ -223,9 +223,10 @@ enum Reminders {
     }
 
     static func scheduleTest() {
+        let settings = Store.settings(Store.read())
         let c = UNMutableNotificationContent()
-        c.title = "Test-Erinnerung"
-        c.body = "So sehen deine Erinnerungen aus. Sie kommen auch bei geschlossener App."
+        c.title = I18n.t(settings, "n_test_title")
+        c.body = I18n.t(settings, "n_test_body")
         c.sound = .default
         let req = UNNotificationRequest(identifier: "pt-test", content: c,
                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false))

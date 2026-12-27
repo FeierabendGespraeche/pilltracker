@@ -23,11 +23,16 @@ targets:
         buildPhase: resources
       - path: ../web/index.html
         buildPhase: resources
+      - path: ../web/i18n.js
+        buildPhase: resources
     info:
       path: PillTracker/Info.plist
       properties:
         CFBundleDisplayName: Pill Tracker
         CFBundleName: Pill Tracker
+        CFBundleDevelopmentRegion: en
+        # languages offered by the app (also shown in the App Store)
+        CFBundleLocalizations: [en, de, es, fr, it, pt, nl, pl, cs, hu, hr, ro, tr, ru, uk, el, sv, da, nb, fi, zh-Hans, ja, ko, ar, hi]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
