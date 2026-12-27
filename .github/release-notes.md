@@ -1,4 +1,8 @@
-**Neu in Version 1.6**
+**Neu in Version 1.7**
+- Neuer Kalender in der Statistik: ein Monat pro Seite, mit Wischen oder Pfeilen durch die gesamte Einnahme-Geschichte blättern. Jeder Tag zeigt farbig, wie vollständig er war, und mit Punkten jede einzelne Einnahme (genommen, verpasst, übersprungen).
+- Tippen auf einen Tag zeigt, was wann genommen wurde und was nicht. Von dort lassen sich Einträge bearbeiten oder der Tag im Tagesplan öffnen.
+
+**Aus Version 1.6**
 - Mehr Farben für Mittel, passend zu typischen Tabletten: Weiß, Creme, Gelb, Hellblau, Rosa, Rot, Braun, Hellgrün. Helle Farben bekommen einen feinen Rand, damit sie auf hellem Hintergrund sichtbar bleiben.
 
 **Aus Version 1.5**

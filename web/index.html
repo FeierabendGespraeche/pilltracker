@@ -151,15 +151,53 @@ h2.sec{font-size:15px;font-weight:600;color:var(--ink-2);margin:22px 0 10px}
 .stat-hero{background:var(--surface);border-radius:20px;padding:18px;margin:12px 0}
 .stat-hero .big{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}
 .stat-hero .sub{color:var(--ink-2);margin-top:6px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:16px}
-.cal .wd{font-size:12px;color:var(--ink-3);text-align:center}
-.cal .c{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--ink-2);background:var(--paper)}
-.cal .c.l0{background:var(--bad-soft);color:var(--bad)}
-.cal .c.l1{background:var(--warn-soft);color:var(--warn)}
-.cal .c.l2{background:color-mix(in srgb,var(--ok) 38%,var(--surface));color:var(--ink)}
-.cal .c.l3{background:var(--ok);color:var(--surface);font-weight:600}
-.cal .c.out{visibility:hidden}
-.cal .c.today{outline:2px solid var(--ink);outline-offset:-2px}
+.calbox{background:var(--surface);border-radius:20px;padding:10px 10px 14px;box-shadow:var(--shadow)}
+.calhead{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.calhead .ctitle{flex:1;min-width:0;text-align:center}
+.calhead strong{display:block;font-size:17px;line-height:1.3;text-transform:capitalize}
+.calhead small{display:block;font-size:13px;color:var(--ink-2);min-height:19px}
+.calhead .icon-btn:disabled{opacity:.25}
+.calscroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.calscroll::-webkit-scrollbar{display:none}
+.calpage{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calgrid .wd{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd{height:50px;min-width:0;border-radius:12px;border:0;background:var(--paper);color:var(--ink-2);font:inherit;font-size:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;transition:transform .12s ease}
+.cd:active{transform:scale(.93)}
+.cd .n{font-weight:600;line-height:1}
+.cd .dots{display:flex;gap:2px;height:5px;align-items:center;justify-content:center}
+.cd .dots i{width:5px;height:5px;border-radius:50%;flex:none}
+.cd .dots i.t{background:var(--ok)}
+.cd .dots i.m{background:var(--bad)}
+.cd .dots i.s{box-shadow:inset 0 0 0 1.2px var(--ink-3)}
+.cd .dots i.p{background:var(--ink-3);opacity:.4}
+.cd .mbar{width:62%;height:4px;border-radius:2px;background:var(--bad);overflow:hidden;opacity:.85}
+.cd .mbar i{display:block;height:100%;background:var(--ok)}
+.cd.out{visibility:hidden}
+.cd.pre{background:transparent;color:var(--ink-3);opacity:.45}
+.cd.fut{background:transparent;color:var(--ink-3)}
+.cd.l3,.legend i.l3{background:color-mix(in srgb,var(--ok) 24%,var(--surface))}
+.cd.l3{color:var(--ok)}
+.cd.l3 .n{font-weight:800}
+.cd.l2,.legend i.l2{background:color-mix(in srgb,var(--ok) 13%,var(--surface))}
+.cd.l1,.legend i.l1{background:var(--warn-soft)}
+.cd.l1{color:var(--warn)}
+.cd.l0,.legend i.l0{background:var(--bad-soft)}
+.cd.l0{color:var(--bad)}
+.cd.today{box-shadow:inset 0 0 0 2px var(--primary)}
+.cal-hint{font-size:13px;color:var(--ink-3);margin:10px 2px 0}
+.dd{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:start}
+.dd:last-of-type{border-bottom:0}
+.dd .t{font-weight:700;width:46px;flex:none}
+.dd .body{flex:1;min-width:0}
+.dd .name{font-weight:600;unicode-bidi:plaintext}
+.dd .meta{font-size:13px;color:var(--ink-2);unicode-bidi:plaintext}
+.dd .state{font-size:13px;margin-top:1px}
+.dd .go{color:var(--ink-3);flex:none}
+.day-sum{color:var(--ink-2);margin:-8px 0 6px}
+.day-sum strong{color:var(--ink)}
+.sheet h4{margin:16px 0 0;font-size:14px;color:var(--ink-2);font-weight:600}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:10px}
 .legend span{display:flex;gap:5px;align-items:center}
 .legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
@@ -440,7 +478,7 @@ function render(){
   if(S.tab==="today") view.innerHTML = renderToday();
   else if(S.tab==="meds") view.innerHTML = renderMeds();
   else if(S.tab==="history") view.innerHTML = renderHistory();
-  else view.innerHTML = renderStats();
+  else { view.innerHTML = renderStats(); mountCalendar(); }
 }
 
 function pillHtml(color){ return `<span class="pill${isLight(color)?" light":""}"><i style="background:${color}"></i><i style="background:${color}"></i></span>`; }
@@ -585,6 +623,135 @@ function adherence(data, from, to, medId){
   }
   return {due,taken,perDay};
 }
+/* ---------- Calendar: whole history, one month per page, swipe or arrows ---------- */
+const CAL = { meta:[] };
+function historyStart(d){
+  let s=today();
+  for(const l of d.log){ const x = l.slot ? l.slot.slice(0,10) : ymd(new Date(l.takenAt)); if(x<s) s=x; }
+  for(const m of d.meds){
+    if(m.startDate && m.startDate<s) s=m.startDate;
+    if(m.createdAt){ const c=ymd(new Date(m.createdAt)); if(c<s) s=c; }
+  }
+  return s;
+}
+function nextMonth(ym){ const [y,m]=ym.split("-").map(Number); return m===12 ? (y+1)+"-01" : y+"-"+String(m+1).padStart(2,"0"); }
+function fmtMonth(ym){ const [y,m]=ym.split("-").map(Number); try{ return new Intl.DateTimeFormat(LOCALE,{month:"long",year:"numeric"}).format(new Date(y,m-1,1)); }catch(e){ return ym; } }
+function calMonth(d, ym, td, now, startDay){
+  const [y,mo]=ym.split("-").map(Number), n=new Date(y,mo,0).getDate(), lead=isoWd(ym+"-01")-1;
+  let due=0, taken=0, cells="";
+  for(let i=0;i<lead;i++) cells += `<span class="cd out"></span>`;
+  for(let k=1;k<=n;k++){
+    const day = ym+"-"+String(k).padStart(2,"0");
+    if(day<startDay){ cells += `<span class="cd pre"><span class="n num">${k}</span></span>`; continue; }
+    const doses=dosesOn(d,day); let dd=0, dt=0, dots="";
+    for(const x of doses){
+      const st=doseState(x,now);
+      if(st!=="planned" && st!=="skipped"){ dd++; if(st==="taken") dt++; }
+      dots += `<i class="${st==="taken"?"t":st==="skipped"?"s":st==="missed"?"m":"p"}"></i>`;
+    }
+    if(doses.length>6) dots = dd ? `<span class="mbar"><i style="width:${Math.round(dt/dd*100)}%"></i></span>` : "";
+    let cls = day>td ? "fut" : "";
+    if(dd){ const f=dt/dd; cls = f===1?"l3": f>=.5?"l2": f>0?"l1":"l0"; }
+    const label = fmtDate(day,{weekday:"long",day:"numeric",month:"long"}) + (dd ? ", "+t("med_stat",{a:dt,b:dd}) : "");
+    cells += `<button class="cd ${cls}${day===td?" today":""}" data-act="calDay" data-day="${day}" aria-label="${esc(label)}"><span class="n num">${k}</span><span class="dots">${dots}</span></button>`;
+    due+=dd; taken+=dt;
+  }
+  return {cells, due, taken};
+}
+function renderCalendar(d){
+  const td=today(), now=Date.now(), start=historyStart(d);
+  const months=[]; for(let ym=start.slice(0,7); ym<=td.slice(0,7); ym=nextMonth(ym)) months.push(ym);
+  const list=months.slice(-120);
+  if(S.calIdx==null || S.calIdx>=list.length) S.calIdx=list.length-1;
+  const wd=[1,2,3,4,5,6,7].map(i=>`<span class="wd">${esc(wdShort(i))}</span>`).join("");
+  const dir=document.documentElement.dir||"ltr";
+  CAL.meta=[];
+  const pages=list.map(ym=>{
+    const r=calMonth(d, ym, td, now, start);
+    CAL.meta.push({title:fmtMonth(ym), sum: r.due ? Math.round(r.taken/r.due*100)+" % · "+t("med_stat",{a:r.taken,b:r.due}) : "–"});
+    return `<div class="calpage" dir="${dir}"><div class="calgrid">${wd}${r.cells}</div></div>`;
+  }).join("");
+  return `<h2 class="sec">${esc(t("cal_title"))}</h2><section class="calbox">
+    <div class="calhead">
+      <button class="icon-btn flip" data-act="calNav" data-n="-1" aria-label="${esc(t("prev_month"))}">${CHEV_L}</button>
+      <div class="ctitle" aria-live="polite"><strong id="calTitle"></strong><small id="calSum" class="num"></small></div>
+      <button class="icon-btn flip" data-act="calNav" data-n="1" aria-label="${esc(t("next_month"))}">${CHEV_R}</button>
+    </div>
+    <div class="calscroll" id="calScroll" dir="ltr">${pages}</div>
+    <div class="legend"><span><i class="l3"></i>${esc(t("leg_all"))}</span><span><i class="l2"></i>${esc(t("leg_half"))}</span><span><i class="l1"></i>${esc(t("leg_some"))}</span><span><i class="l0"></i>${esc(t("leg_none"))}</span></div>
+    <p class="cal-hint">${esc(t("cal_hint"))}</p></section>`;
+}
+function calHeader(){
+  const m=CAL.meta[S.calIdx]; if(!m) return;
+  const ti=document.getElementById("calTitle"), su=document.getElementById("calSum"); if(!ti) return;
+  ti.textContent=m.title; su.textContent=m.sum;
+  const prev=view.querySelector('[data-act=calNav][data-n="-1"]'), next=view.querySelector('[data-act=calNav][data-n="1"]');
+  if(prev) prev.disabled = S.calIdx<=0;
+  if(next) next.disabled = S.calIdx>=CAL.meta.length-1;
+}
+function mountCalendar(){
+  const el=document.getElementById("calScroll"); if(!el) return;
+  el.scrollLeft = S.calIdx*el.clientWidth;
+  calHeader();
+  el.addEventListener("scroll", ()=>{
+    const w=el.clientWidth; if(!w) return;
+    const i=Math.max(0, Math.min(CAL.meta.length-1, Math.round(el.scrollLeft/w)));
+    if(i!==S.calIdx){ S.calIdx=i; calHeader(); }
+  }, {passive:true});
+}
+function calNav(n){
+  const el=document.getElementById("calScroll"); if(!el) return;
+  const i=Math.max(0, Math.min(CAL.meta.length-1, S.calIdx+n));
+  el.scrollTo({left:i*el.clientWidth, behavior:"smooth"});
+}
+function openDay(day){
+  const d=S.data, now=Date.now(), td=today();
+  const doses=dosesOn(d,day);
+  const used=new Set(doses.filter(x=>x.entry).map(x=>x.entry.id));
+  const others=d.log.filter(l=>!used.has(l.id) && (l.slot ? l.slot.slice(0,10) : ymd(new Date(l.takenAt)))===day)
+    .sort((a,b)=>{ const k=l=>l.slot ? l.slot.slice(11) : hm(l.takenAt); return k(a).localeCompare(k(b)); });
+  const title = fmtDate(day, day.slice(0,4)===td.slice(0,4) ? {weekday:"long",day:"numeric",month:"long"} : {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  let sum="";
+  if(doses.length){
+    const counted=doses.filter(x=>{ const st=doseState(x,now); return st!=="planned" && st!=="skipped"; });
+    const tk=doses.filter(x=>x.entry && x.entry.status==="taken").length;
+    const missed=doses.filter(x=>doseState(x,now)==="missed").length;
+    if(counted.length){
+      sum = (tk===counted.length && missed===0 ? t("day_all_done",{a:tk,b:counted.length}) : t("day_taken",{a:tk,b:counted.length}));
+      sum = sum.replace(/<b>/g,'<strong class="num">').replace(/<\/b>/g,"</strong>");
+      if(missed) sum += " " + esc(tn("missed", missed));
+    }
+  } else if(!others.length) sum = esc(t("nothing_planned"));
+  let rows="";
+  for(const x of doses){
+    const st=doseState(x,now); let state="";
+    if(st==="taken"){
+      const diff=Math.round((x.entry.takenAt-x.ts)/60000);
+      const delta=Math.abs(diff)<=5 ? t("on_time") : t(diff>0?"later":"earlier",{d:fmtMin(Math.abs(diff))});
+      state=`<div class="state ok">${esc(t("taken_at",{time:hm(x.entry.takenAt), delta}))}</div>`;
+    } else if(st==="skipped") state=`<div class="state mute">${esc(t("skipped"))}</div>`;
+    else if(st==="missed") state=`<div class="state bad">${esc(t("missed"))}</div>`;
+    else if(st==="due") state=`<div class="state warn">${esc(t("due_now"))}</div>`;
+    const meta=[x.med.dose, x.med.note].filter(Boolean).map(esc).join(", ");
+    const inner=`<span class="t num">${x.time}</span>${formIcon(formOf(x.med), x.med.color, 24)}<span class="body"><div class="name">${esc(x.med.name)}</div>${meta?`<div class="meta">${meta}</div>`:""}${state}</span>`;
+    rows += x.entry ? `<button class="dd" data-x="entry" data-id="${x.entry.id}">${inner}<span class="go flip">${CHEV_R.replace("<svg ",'<svg width="18" height="18" ')}</span></button>` : `<div class="dd">${inner}</div>`;
+  }
+  let extra="";
+  for(const l of others){
+    const meta=[l.dose ? esc(l.dose) : "", esc(l.slot ? t("planned_at",{time:l.slot.slice(11)}) : t("as_needed_lc"))].filter(Boolean).join(", ");
+    extra += `<button class="dd" data-x="entry" data-id="${l.id}"><span class="t num">${l.status==="skipped"?"–":hm(l.takenAt)}</span>${formIcon(formOf(medById(l.medId)), colorOf(l.medId), 24)}<span class="body"><div class="name">${esc(l.medName)}</div><div class="meta">${meta}</div>${l.status==="skipped"?`<div class="state mute">${esc(t("skipped"))}</div>`:""}</span><span class="go flip">${CHEV_R.replace("<svg ",'<svg width="18" height="18" ')}</span></button>`;
+  }
+  openSheet(`<h3>${esc(title)}</h3>${sum?`<p class="day-sum">${sum}</p>`:""}
+    ${rows}${extra?`<h4>${esc(t("other_intakes"))}</h4>${extra}`:""}
+    <div class="actions">${day<=td?`<button class="btn secondary" data-x="open">${esc(t("open_day"))}</button>`:""}<button class="btn" data-x="close">${esc(t("close"))}</button></div>`, sh=>{
+    sh.addEventListener("click", e=>{
+      const b=e.target.closest("[data-x]"); if(!b) return;
+      if(b.dataset.x==="close") closeSheet();
+      else if(b.dataset.x==="open"){ closeSheet(); S.tab="today"; S.day=day; render(); view.scrollTop=0; }
+      else if(b.dataset.x==="entry") openEntry(b.dataset.id);
+    });
+  });
+}
 function renderStats(){
   const d=S.data, td=today(), range=S.statRange;
   const from = addDays(td,-(range-1));
@@ -602,18 +769,8 @@ function renderStats(){
   h += `<div class="stat-hero"><div class="big num">${pct===null?"–":pct+" %"}</div>
      <div class="sub">${esc(all.due? t("stat_sub",{a:all.taken, b:all.due, last:tn("lastdays",range)}) : t("stat_none"))}
      ${streak? " "+esc(tn("streak",streak)):""}</div>`;
-  // calendar: last 6 weeks, Monday-start
-  const weeks=6; const startMon = addDays(td, -((isoWd(td)-1) + 7*(weeks-1)));
-  const cal = adherence(d,startMon,td).perDay;
-  h += `<div class="cal">${[1,2,3,4,5,6,7].map(i=>`<div class="wd">${esc(wdShort(i))}</div>`).join("")}`;
-  for(let i=0;i<weeks*7;i++){
-    const day=addDays(startMon,i);
-    if(day>td){ h+=`<div class="c out"></div>`; continue; }
-    const a=cal[day]; let cls="";
-    if(a && a.due){ const f=a.taken/a.due; cls = f===1?"l3": f>=.5?"l2": f>0?"l1":"l0"; }
-    h += `<div class="c ${cls} ${day===td?"today":""} num" title="${day}">${parseYmd(day).getDate()}</div>`;
-  }
-  h += `</div><div class="legend"><span><i style="background:var(--ok)"></i>${esc(t("leg_all"))}</span><span><i style="background:color-mix(in srgb,var(--ok) 38%,var(--surface))"></i>${esc(t("leg_half"))}</span><span><i style="background:var(--warn-soft)"></i>${esc(t("leg_some"))}</span><span><i style="background:var(--bad-soft)"></i>${esc(t("leg_none"))}</span></div></div>`;
+  h += `</div>`;
+  h += renderCalendar(d);
   const meds = d.meds.filter(m=>m.schedule.kind!=="asneeded");
   if(meds.length){
     h += `<h2 class="sec">${esc(t("per_med"))}</h2>`;
@@ -681,6 +838,8 @@ view.addEventListener("click", e=>{
   else if(a==="entry") openEntry(b.dataset.id);
   else if(a==="exportCsv") exportCsv();
   else if(a==="range"){ S.statRange=+b.dataset.n; render(); }
+  else if(a==="calDay") openDay(b.dataset.day);
+  else if(a==="calNav") calNav(+b.dataset.n);
 });
 view.addEventListener("change", e=>{ if(e.target.id==="histFilter"){ S.histFilter=e.target.value; render(); } });
 document.getElementById("tabs").addEventListener("click", e=>{
