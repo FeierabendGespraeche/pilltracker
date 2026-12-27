@@ -53,7 +53,13 @@ final class Notifier {
 
     private static int color(JSONObject med) {
         try {
-            return Color.parseColor(med.optString("color", "#2350C8"));
+            int c = Color.parseColor(med.optString("color", "#2350C8"));
+            // very light colours (white, cream) would make the action buttons unreadable: darken them
+            double lum = (0.2126 * Color.red(c) + 0.7152 * Color.green(c) + 0.0722 * Color.blue(c)) / 255.0;
+            if (lum > 0.75) {
+                c = Color.rgb((int) (Color.red(c) * 0.5), (int) (Color.green(c) * 0.5), (int) (Color.blue(c) * 0.5));
+            }
+            return c;
         } catch (IllegalArgumentException e) {
             return Color.parseColor("#2350C8");
         }

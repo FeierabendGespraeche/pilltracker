@@ -1,4 +1,7 @@
-**Neu in dieser Version**
+**Neu in Version 1.6**
+- Mehr Farben für Mittel, passend zu typischen Tabletten: Weiß, Creme, Gelb, Hellblau, Rosa, Rot, Braun, Hellgrün. Helle Farben bekommen einen feinen Rand, damit sie auf hellem Hintergrund sichtbar bleiben.
+
+**Aus Version 1.5**
 - Symbol für die Darreichungsform jedes Mittels: Kapsel, runde/ovale Tablette, Tablette mit Bruchkerbe, Weichkapsel, Tropfen, Saft, Spritze, Inhalator, Spray, Creme, Pflaster, Pulver
 - 25 Sprachen, wählbar in den Einstellungen (Standard: Gerätesprache); auch die Benachrichtigungen erscheinen in der gewählten Sprache
 - Hinweis zu Haftung und Zuverlässigkeit der Erinnerungen beim ersten Start und in den Einstellungen, mit Link zu den Nutzungsbedingungen
