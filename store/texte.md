@@ -15,7 +15,7 @@ Alles hier kommt in App Store Connect unter **Apps → Pill Tracker**. Primäre 
 | Sekundäre Kategorie | Gesundheit und Fitness |
 | Preis | Kostenlos |
 | Inhaltsrechte | Enthält keine Inhalte Dritter |
-| Copyright | `2026 [Dein Name]` |
+| Copyright | `2026 Jakob Widder` |
 
 Der Name im App Store muss eindeutig sein. Auf dem Home-Bildschirm steht unabhängig davon immer „Pill Tracker“.
 
@@ -67,7 +67,7 @@ Medikamente,Tabletten,Erinnerung,Einnahme,Vitamine,Nahrungsergänzung,Pillen,Tag
 
 | Feld | Inhalt |
 |---|---|
-| Support-URL | `https://feierabendgespraeche.github.io/pilltracker/` |
+| Support-URL | `https://feierabendgespraeche.github.io/pilltracker/help.html` |
 | Datenschutzrichtlinie-URL | `https://feierabendgespraeche.github.io/pilltracker/privacy.html` |
 | Marketing-URL | `https://feierabendgespraeche.github.io/pilltracker/` |
 | Lizenzvertrag (EULA) | Standard-EULA von Apple lassen; die Nutzungsbedingungen ergänzen ihn: `https://feierabendgespraeche.github.io/pilltracker/terms.html` |

@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # website and texts only: no app build needed
+    paths-ignore: ["docs/**", "store/**", "**.md", ".github/release-notes.md"]
   pull_request:
   # "Run workflow" on GitHub: builds everything and, once the App Store secrets exist,
   # uploads the current iOS version to App Store Connect.

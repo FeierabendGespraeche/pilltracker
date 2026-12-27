@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pill Tracker – Hilfe und Kontakt / Help and contact</title>
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="stylesheet" href="site.css">
+<style>
+  details{border-top:1px solid var(--line);padding:14px 0}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:18px}
+  details p,details li{margin:10px 0 0}
+  .contact{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:18px 0 8px}
+  .contact p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Pill Tracker</a>
+    <a href="#en">English</a>
+  </header>
+  <main class="doc">
+    <h1>Hilfe und Kontakt</h1>
+    <div class="contact">
+      <p><strong>Frage, Fehler oder Wunsch?</strong></p>
+      <p>E-Mail: <a href="mailto:feierabendgespraeche@gmail.com?subject=Pill%20Tracker">feierabendgespraeche@gmail.com</a></p>
+      <p>oder über <a href="https://github.com/FeierabendGespraeche/pilltracker/issues">GitHub Issues</a></p>
+      <p class="meta" style="margin-top:10px">Bitte keine Gesundheitsdaten mitschicken. Für medizinische Fragen ist deine Ärztin, dein Arzt oder deine Apotheke da.</p>
+    </div>
+
+    <h2>Häufige Fragen</h2>
+
+    <details>
+      <summary>Die Erinnerungen kommen nicht oder zu spät (Android)</summary>
+      <ul>
+        <li>In der App unter ⚙ prüfen, ob „Benachrichtigungen“ und „Pünktliche Wecker“ erlaubt sind.</li>
+        <li>„Akku-Optimierung“ für Pill Tracker ausnehmen. Manche Hersteller beenden Apps sonst im Hintergrund.</li>
+        <li>Mit „Test-Erinnerung in 10 Sekunden“ unter ⚙ prüfen, ob Mitteilungen ankommen.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Die Erinnerungen kommen nicht (iPhone)</summary>
+      <ul>
+        <li>Einstellungen → Mitteilungen → Pill Tracker: „Mitteilungen erlauben“ einschalten.</li>
+        <li>Fokus-Modi wie „Nicht stören“ können Mitteilungen zurückhalten.</li>
+        <li>iOS erlaubt nur eine begrenzte Zahl geplanter Erinnerungen. Öffne die App ab und zu oder bestätige Erinnerungen direkt in der Mitteilung; die App plant dann automatisch nach. Unter ⚙ steht, bis wann geplant ist.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Bleiben meine Einträge bei einem Update erhalten?</summary>
+      <p>Ja. Installiere neue Versionen einfach über die bestehende App, nicht vorher deinstallieren. Beim Deinstallieren werden die Daten der App gelöscht.</p>
+    </details>
+    <details>
+      <summary>Wie wechsle ich auf ein neues Handy?</summary>
+      <p>Auf dem alten Gerät unter ⚙ → „Sicherung exportieren“ eine Datei speichern, z. B. in einem Cloud-Speicher. Auf dem neuen Gerät die App installieren und unter ⚙ → „Sicherung laden“ diese Datei öffnen.</p>
+    </details>
+    <details>
+      <summary>Wie ändere ich die Sprache?</summary>
+      <p>⚙ → „Sprache“. Standard ist die Sprache deines Geräts. Auch die Mitteilungen erscheinen danach in der gewählten Sprache.</p>
+    </details>
+    <details>
+      <summary>Wie bekomme ich meinen Verlauf für den Arzttermin?</summary>
+      <p>Im Tab „Verlauf“ auf „CSV exportieren“ tippen. Die Datei lässt sich mit Excel oder Numbers öffnen oder direkt teilen.</p>
+    </details>
+    <details>
+      <summary>Wo sind meine Daten gespeichert?</summary>
+      <p>Nur auf deinem Gerät. Die App hat keinen Server und kein Konto. Mehr dazu in der <a href="privacy.html">Datenschutzerklärung</a>.</p>
+    </details>
+
+    <hr id="en">
+
+    <h1 lang="en">Help and contact</h1>
+    <div lang="en">
+      <div class="contact">
+        <p><strong>Question, bug or idea?</strong></p>
+        <p>E-mail: <a href="mailto:feierabendgespraeche@gmail.com?subject=Pill%20Tracker">feierabendgespraeche@gmail.com</a> or <a href="https://github.com/FeierabendGespraeche/pilltracker/issues">GitHub Issues</a></p>
+        <p class="meta" style="margin-top:10px">Please don't send health data. For medical questions, ask your doctor or pharmacist.</p>
+      </div>
+      <details><summary>Reminders don't arrive or arrive late (Android)</summary>
+        <p>In the app under ⚙, check that notifications and exact alarms are allowed, exempt the app from battery optimisation, and use “Test reminder in 10 seconds”.</p></details>
+      <details><summary>Reminders don't arrive (iPhone)</summary>
+        <p>Settings → Notifications → Pill Tracker: allow notifications. Focus modes may hold them back. iOS allows only a limited number of scheduled reminders; open the app now and then or confirm reminders from the notification so it can schedule more.</p></details>
+      <details><summary>Are my entries kept when I update?</summary>
+        <p>Yes. Install new versions over the existing app; do not uninstall first.</p></details>
+      <details><summary>How do I move to a new phone?</summary>
+        <p>On the old phone: ⚙ → “Export backup”. On the new phone: install the app, then ⚙ → “Load backup”.</p></details>
+      <details><summary>How do I change the language?</summary>
+        <p>⚙ → “Language”. The default is your device language.</p></details>
+    </div>
+  </main>
+  <footer><nav><a href="./">Pill Tracker</a><a href="imprint.html">Impressum / Imprint</a><a href="privacy.html">Datenschutz / Privacy</a><a href="terms.html">Nutzungsbedingungen / Terms</a></nav></footer>
+</div>
+</body>
+</html>

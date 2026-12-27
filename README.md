@@ -33,7 +33,9 @@
 - **Privat:** kein Konto, kein Server, kein Tracking. Alle Daten bleiben auf dem Gerät, Sicherungen exportierst du selbst.
 - **25 Sprachen**, wählbar in den Einstellungen: Deutsch, English, Español, Français, Italiano, Português, Nederlands, Polski, Čeština, Magyar, Hrvatski, Română, Türkçe, Русский, Українська, Ελληνικά, Svenska, Dansk, Norsk, Suomi, 中文, 日本語, 한국어, العربية, हिन्दी.
 
-> **Hinweis:** Pill Tracker ist eine Gedächtnisstütze und kein Medizinprodukt. Erinnerungen können ausbleiben oder verspätet kommen. Bei wichtigen Medikamenten nicht allein auf die App verlassen. [Nutzungsbedingungen](https://feierabendgespraeche.github.io/pilltracker/terms.html) · [Datenschutz](https://feierabendgespraeche.github.io/pilltracker/privacy.html)
+**Hilfe und Kontakt:** [häufige Fragen](https://feierabendgespraeche.github.io/pilltracker/help.html) · [feierabendgespraeche@gmail.com](mailto:feierabendgespraeche@gmail.com) · [GitHub Issues](https://github.com/FeierabendGespraeche/pilltracker/issues)
+
+> **Hinweis:** Pill Tracker ist eine Gedächtnisstütze und kein Medizinprodukt. Erinnerungen können ausbleiben oder verspätet kommen. Bei wichtigen Medikamenten nicht allein auf die App verlassen. [Nutzungsbedingungen](https://feierabendgespraeche.github.io/pilltracker/terms.html) · [Datenschutz](https://feierabendgespraeche.github.io/pilltracker/privacy.html) · [Impressum](https://feierabendgespraeche.github.io/pilltracker/imprint.html)
 
 ## Installieren
 
