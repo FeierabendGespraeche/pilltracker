@@ -117,6 +117,14 @@ jobs:
       TZ: Europe/Vienna
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode 26 auswählen (Apple nimmt seit April 2026 nur noch Builds mit dem iOS-26-SDK an)
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi -e beta -e release_candidate | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::Auf diesem Runner ist kein Xcode 26 installiert"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
       - name: Xcode-Projekt erzeugen
         working-directory: ios
         run: brew install xcodegen && xcodegen
@@ -320,6 +328,14 @@ jobs:
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode 26 auswählen (Apple nimmt seit April 2026 nur noch Builds mit dem iOS-26-SDK an)
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi -e beta -e release_candidate | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::Auf diesem Runner ist kein Xcode 26 installiert"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
       - name: Xcode-Projekt erzeugen
         working-directory: ios
         run: brew install xcodegen && xcodegen
