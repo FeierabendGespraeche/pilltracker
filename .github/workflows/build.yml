@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# A tag push and the branch push of the same commit would build twice; keep only the newest.
+concurrency:
+  group: build-${{ github.sha }}
+  cancel-in-progress: true
+
 jobs:
   android:
     name: Android-App bauen
@@ -143,21 +148,40 @@ jobs:
           path: screenshot-ios.png
 
   release:
-    name: Release veröffentlichen
+    name: Release mit Android-App veröffentlichen
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, android-test, ios]
+    needs: [android, android-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          name: android-apk
           path: dl
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=${GITHUB_REF_NAME}
-          cp dl/android-apk/PillTracker.apk "PillTracker-${V}.apk"
-          cp dl/ios-ipa/PillTracker-unsigned.ipa "PillTracker-${V}-iOS-unsigned.ipa"
-          gh release create "$V" "PillTracker-${V}.apk" "PillTracker-${V}-iOS-unsigned.ipa" \
-            --title "Pill Tracker ${V}" --notes-file .github/release-notes.md
+          cp dl/PillTracker.apk "PillTracker-${V}.apk"
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --title "Pill Tracker ${V}" --notes-file .github/release-notes.md
+          gh release upload "$V" "PillTracker-${V}.apk" --clobber
+
+  release-ios:
+    name: iOS-App an Release anhängen
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ios, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-ipa
+          path: dl
+      - name: IPA hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME}
+          cp dl/PillTracker-unsigned.ipa "PillTracker-${V}-iOS-unsigned.ipa"
+          gh release upload "$V" "PillTracker-${V}-iOS-unsigned.ipa" --clobber
