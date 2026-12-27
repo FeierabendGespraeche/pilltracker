@@ -52,7 +52,8 @@ IN DEINER SPRACHE
 DEINE DATEN BLEIBEN BEI DIR
 • Kein Konto, keine Werbung, keine Analyse
 • Alle Daten liegen nur auf deinem iPhone
-• Sicherung als Datei exportieren und auf einem neuen Gerät wieder laden
+• Sicherung verschlüsselt (AES-256, mit eigenem Passwort) exportieren und auf einem neuen Gerät wieder laden
+• App-Sperre mit Passwort, Face ID oder Touch ID
 
 Hinweis: Pill Tracker ist eine Gedächtnisstütze und ersetzt keine ärztliche oder pharmazeutische Beratung.
 ```
@@ -97,7 +98,8 @@ No account or sign-in is needed. The app works fully offline; all data is stored
 Native iOS features used:
 - Local notifications (UNUserNotificationCenter) with the actions "Genommen" (taken), "Später" (snooze) and "Überspringen" (skip), handled in the background, plus repeat reminders if the user does not respond
 - Background app refresh (BGTaskScheduler) to keep planning reminders ahead within the 64-notification limit
-- Share sheet for exporting the history as CSV and a backup as JSON, document picker for restoring a backup
+- Share sheet for exporting the history as CSV and a password-encrypted backup (AES-256-GCM via CryptoKit), document picker for restoring a backup
+- Optional app lock with an app password and Face ID / Touch ID (LocalAuthentication)
 
 The app is available in 25 languages (Settings > Sprache/Language). On first launch it shows a short notice that it is a memory aid, not a medical device, which must be accepted.
 

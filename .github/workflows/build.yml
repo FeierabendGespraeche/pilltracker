@@ -31,6 +31,15 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Verschlüsselung Java gegen Oberfläche vergleichen
+        run: |
+          mkdir -p /tmp/ct/src/com/einnahme/tracker
+          cp android/app/src/main/java/com/einnahme/tracker/Crypto.java android/ci/cryptotest/VecTest.java /tmp/ct/src/com/einnahme/tracker/
+          javac -d /tmp/ct/out /tmp/ct/src/com/einnahme/tracker/*.java
+          java -cp /tmp/ct/out com.einnahme.tracker.VecTest ci/crypto-vector.json | tee /tmp/ct/r.txt
+          ! grep -q -e VERSCHIEDEN -e NICHT /tmp/ct/r.txt
+          node ci/crypto-vector.mjs > /tmp/ct/js.json
+          cmp <(python3 -c "import json,sys;d=json.load(open('/tmp/ct/js.json'));print(d['kdf'],d['ct'])") <(python3 -c "import json;d=json.load(open('ci/crypto-vector.json'));print(d['kdf'],d['ct'])") && echo "Oberfläche gleich"
       - name: Build
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
@@ -137,6 +146,11 @@ jobs:
           /tmp/check /tmp/random.json 2026-11-01 2028-03-31 > /tmp/swift.txt
           wc -l /tmp/js.txt /tmp/swift.txt
           diff /tmp/js.txt /tmp/swift.txt && echo "identisch"
+      - name: Verschlüsselung Swift gegen Oberfläche und Android vergleichen
+        working-directory: ios
+        run: |
+          swiftc -O PillTracker/Crypto.swift ci/crypto-check.swift -o /tmp/cryptocheck
+          /tmp/cryptocheck ../ci/crypto-vector.json
       - name: Für iPhone bauen (unsigniert)
         working-directory: ios
         run: |

@@ -9,8 +9,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     # Must grow with every release so iOS installs it as an update (data is kept).
-    MARKETING_VERSION: "1.7"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "1.8"
+    CURRENT_PROJECT_VERSION: "9"
 targets:
   PillTracker:
     type: application
@@ -37,6 +37,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
+        # shown by iOS the first time the app lock uses Face ID (translated in <lang>.lproj/InfoPlist.strings)
+        NSFaceIDUsageDescription: Pill Tracker uses Face ID to unlock the app.
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

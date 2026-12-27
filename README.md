@@ -30,7 +30,7 @@
 - **Jeder Rhythmus:** täglich, bestimmte Wochentage, alle X Tage oder bei Bedarf. Mehrere Uhrzeiten pro Tag, optionales Enddatum.
 - **Tagesansicht als Blister:** Jede genommene Tablette ist „herausgedrückt“. Verpasste Einnahmen sind markiert, vergessene Einträge lassen sich nachtragen.
 - **Verlauf und Statistik:** jede Einnahme mit Uhrzeit und Abweichung vom Plan, Einnahmetreue, Kalender, Serie. Export als CSV.
-- **Privat:** kein Konto, kein Server, kein Tracking. Alle Daten bleiben auf dem Gerät, Sicherungen exportierst du selbst.
+- **Privat:** kein Konto, kein Server, kein Tracking. Alle Daten bleiben auf dem Gerät, Sicherungen exportierst du selbst, verschlüsselt mit deinem Passwort (AES-256). Auf Wunsch sperrt ein Passwort, Fingerabdruck oder Face ID die App.
 - **25 Sprachen**, wählbar in den Einstellungen: Deutsch, English, Español, Français, Italiano, Português, Nederlands, Polski, Čeština, Magyar, Hrvatski, Română, Türkçe, Русский, Українська, Ελληνικά, Svenska, Dansk, Norsk, Suomi, 中文, 日本語, 한국어, العربية, हिन्दी.
 
 **Hilfe und Kontakt:** [häufige Fragen](https://feierabendgespraeche.github.io/pilltracker/help.html) · [feierabendgespraeche@gmail.com](mailto:feierabendgespraeche@gmail.com) · [GitHub Issues](https://github.com/FeierabendGespraeche/pilltracker/issues)

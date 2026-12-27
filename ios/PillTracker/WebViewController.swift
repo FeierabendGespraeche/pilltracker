@@ -1,3 +1,4 @@
+import LocalAuthentication
 import UIKit
 import UniformTypeIdentifiers
 import WebKit
@@ -75,7 +76,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             testReminder: function(){ post({cmd:'test'}); },
             exportFile: function(name, mime, content){ post({cmd:'export', name:name, mime:mime, content:content}); },
             importFile: function(){ post({cmd:'import'}); },
-            openUrl: function(url){ post({cmd:'open', url:url}); }
+            openUrl: function(url){ post({cmd:'open', url:url}); },
+            call: function(id, op, args){ post({cmd:'call', id:id, op:op, args:args}); }
           };
         })();
         """
@@ -123,12 +125,76 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             if let s = m["url"] as? String, s.hasPrefix("https://"), let url = URL(string: s) {
                 UIApplication.shared.open(url)
             }
+        case "call":
+            handleCall(id: m["id"] as? String ?? "", op: m["op"] as? String ?? "", args: m["args"] as? String ?? "{}")
         case "import":
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .plainText, .data], asCopy: true)
             picker.delegate = self
             present(picker, animated: true)
         default:
             break
+        }
+    }
+
+    /// Lets the page blur itself for the app switcher and start the app-lock timer.
+    func lifecycle(_ event: String) {
+        guard isViewLoaded else { return }
+        web.evaluateJavaScript("window.ptLife && ptLife('\(event)')", completionHandler: nil)
+    }
+
+    private func reply(_ id: String, _ ok: Bool, _ result: String) {
+        web.evaluateJavaScript("window.__ptCb && __ptCb(\(Self.js(id)), \(ok), \(Self.js(result)))", completionHandler: nil)
+    }
+
+    /// Asynchronous calls from the page: encryption (slow on purpose) and unlocking with Face ID, Touch ID or the passcode.
+    private func handleCall(id: String, op: String, args: String) {
+        let a = (try? JSONSerialization.jsonObject(with: Data(args.utf8))) as? [String: Any] ?? [:]
+        let str = { (k: String) in a[k] as? String ?? "" }
+        let iter = (a["iter"] as? NSNumber)?.intValue ?? 0
+        switch op {
+        case "auth":
+            let ctx = LAContext()
+            var err: NSError?
+            guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) else {
+                reply(id, false, "unavailable")
+                return
+            }
+            ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: str("reason").isEmpty ? "Pill Tracker" : str("reason")) { ok, _ in
+                DispatchQueue.main.async { self.reply(id, ok, ok ? "ok" : "cancel") }
+            }
+        case "bioinfo":
+            let ctx = LAContext()
+            let device = ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+            let bio = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+            var name = ""
+            switch ctx.biometryType {
+            case .faceID: name = "Face ID"
+            case .touchID: name = "Touch ID"
+            default: name = bio ? "Face ID" : ""
+            }
+            if #available(iOS 17.0, *), ctx.biometryType == .opticID { name = "Optic ID" }
+            let o: [String: Any] = ["bio": bio, "device": device, "name": name]
+            let d = (try? JSONSerialization.data(withJSONObject: o)) ?? Data("{}".utf8)
+            reply(id, true, String(data: d, encoding: .utf8) ?? "{}")
+        case "kdf", "seal", "open":
+            DispatchQueue.global(qos: .userInitiated).async {
+                var ok = true
+                var r: String
+                do {
+                    switch op {
+                    case "kdf": r = try Crypto.kdf(str("pw"), saltB64: str("salt"), iterations: iter)
+                    case "seal": r = try Crypto.seal(str("pw"), saltB64: str("salt"), ivB64: str("iv"), iterations: iter, text: str("text"))
+                    default: r = try Crypto.open(str("pw"), saltB64: str("salt"), ivB64: str("iv"), iterations: iter, dataB64: str("data"))
+                    }
+                } catch Crypto.Failure.badPassword {
+                    ok = false; r = "badpass"
+                } catch {
+                    ok = false; r = "error"
+                }
+                DispatchQueue.main.async { self.reply(id, ok, r) }
+            }
+        default:
+            reply(id, false, "error")
         }
     }
 

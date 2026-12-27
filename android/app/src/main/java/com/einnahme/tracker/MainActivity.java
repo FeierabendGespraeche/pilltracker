@@ -3,15 +3,19 @@ package com.einnahme.tracker;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
@@ -38,11 +42,13 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 10;
     private static final int REQ_IMPORT = 11;
+    private static final int REQ_AUTH = 12;
     private static WeakReference<MainActivity> current = new WeakReference<MainActivity>(null);
 
     private WebView web;
     private FrameLayout root;
     private String pendingExport;
+    private String pendingAuth;
     private int insetTop, insetBottom;
     private float density = 1f;
 
@@ -158,10 +164,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        // lets the page blur itself for the recent-apps preview and start the app-lock timer
+        if (web != null) web.evaluateJavascript("window.ptLife && ptLife('pause')", null);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         current = new WeakReference<MainActivity>(this);
-        if (web != null) web.evaluateJavascript("window.appRefresh && appRefresh()", null);
+        if (web != null) web.evaluateJavascript("window.ptLife && ptLife('resume'); window.appRefresh && appRefresh()", null);
         Alarms.rescheduleAll(this);
     }
 
@@ -231,6 +244,10 @@ public class MainActivity extends Activity {
             }
             pendingExport = null;
             js("window.onExportDone && onExportDone(" + ok + ")");
+        } else if (requestCode == REQ_AUTH) {
+            String id = pendingAuth;
+            pendingAuth = null;
+            if (id != null) reply(id, resultCode == RESULT_OK, resultCode == RESULT_OK ? "ok" : "cancel");
         } else if (requestCode == REQ_IMPORT && uri != null) {
             try {
                 InputStream in = getContentResolver().openInputStream(uri);
@@ -329,6 +346,53 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * Asynchronous calls: the result comes back as window.__ptCb(id, ok, result).
+         * Used for encryption (slow on purpose) and for unlocking with fingerprint, face or the screen lock.
+         */
+        @JavascriptInterface
+        public void call(final String id, final String op, final String args) {
+            if ("auth".equals(op)) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        authenticate(id, args);
+                    }
+                });
+                return;
+            }
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        JSONObject a = new JSONObject(args == null ? "{}" : args);
+                        String r;
+                        switch (op) {
+                            case "kdf":
+                                r = Crypto.kdf(a.getString("pw"), a.getString("salt"), a.getInt("iter"));
+                                break;
+                            case "seal":
+                                r = Crypto.seal(a.getString("pw"), a.getString("salt"), a.getString("iv"), a.getInt("iter"), a.getString("text"));
+                                break;
+                            case "open":
+                                r = Crypto.open(a.getString("pw"), a.getString("salt"), a.getString("iv"), a.getInt("iter"), a.getString("data"));
+                                break;
+                            case "bioinfo":
+                                r = bioInfo();
+                                break;
+                            default:
+                                throw new IllegalArgumentException("unknown");
+                        }
+                        reply(id, true, r);
+                    } catch (Crypto.BadPassword e) {
+                        reply(id, false, "badpass");
+                    } catch (Throwable e) {
+                        reply(id, false, "error");
+                    }
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void testReminder() {
             Alarms.scheduleTest(MainActivity.this);
@@ -367,6 +431,76 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+    }
+
+    private void reply(String id, boolean ok, String result) {
+        js("window.__ptCb && __ptCb(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(result) + ")");
+    }
+
+    /** What this phone can do to unlock the app: biometrics (enrolled) and a screen lock (PIN, pattern, password). */
+    private String bioInfo() throws JSONException {
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        boolean device = km != null && km.isDeviceSecure();
+        boolean bio = false;
+        if (Build.VERSION.SDK_INT >= 30) {
+            BiometricManager bm = getSystemService(BiometricManager.class);
+            bio = bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS;
+        } else if (Build.VERSION.SDK_INT == 29) {
+            BiometricManager bm = getSystemService(BiometricManager.class);
+            bio = bm != null && checkBio29(bm);
+        }
+        JSONObject o = new JSONObject();
+        o.put("bio", bio && device);
+        o.put("device", device);
+        o.put("name", "");
+        return o.toString();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean checkBio29(BiometricManager bm) {
+        return bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    /** Shows the system prompt: fingerprint or face, with the phone's PIN, pattern or password as fallback. */
+    @SuppressWarnings("deprecation")
+    private void authenticate(final String id, String args) {
+        String title = "Pill Tracker";
+        try {
+            title = new JSONObject(args == null ? "{}" : args).optString("reason", title);
+        } catch (JSONException ignored) {
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(title);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                } else {
+                    b.setDeviceCredentialAllowed(true);
+                }
+                b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        reply(id, true, "ok");
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence msg) {
+                        reply(id, false, "cancel");
+                    }
+                });
+            } else {
+                KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                Intent i = km == null ? null : km.createConfirmDeviceCredentialIntent(title, null);
+                if (i == null) {
+                    reply(id, false, "unavailable");
+                    return;
+                }
+                pendingAuth = id;
+                startActivityForResult(i, REQ_AUTH);
+            }
+        } catch (Throwable e) {
+            reply(id, false, "unavailable");
         }
     }
 

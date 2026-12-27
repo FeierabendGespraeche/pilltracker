@@ -270,6 +270,21 @@ h2.sec{font-size:15px;font-weight:600;color:var(--ink-2);margin:22px 0 10px}
 [dir=rtl] .more{margin-left:0;margin-right:-4px}
 [dir=rtl] .tag{margin-left:0;margin-right:6px}
 
+.lock{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;align-items:center;justify-content:center;
+  padding:calc(24px + var(--sat, env(safe-area-inset-top, 0px))) 24px calc(24px + var(--sab, env(safe-area-inset-bottom, 0px)));overflow:auto}
+.lock-in{width:100%;max-width:340px;text-align:center}
+.lock-icon{width:72px;height:72px;border-radius:22px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--primary) 14%,var(--surface));color:var(--primary)}
+.lock h2{font-size:21px;margin:0 0 20px}
+.lock .input{text-align:center;font-size:18px;letter-spacing:.08em}
+.lock-err{min-height:20px;margin:8px 0;color:var(--bad);font-size:14px}
+.lock .btn.block{margin-bottom:10px}
+.lock .linkish{margin-top:6px}
+.lock .note{text-align:start}
+.shake{animation:shake .35s ease}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}}
+html.veiled body > *:not(#lock){filter:blur(22px)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--sab, env(safe-area-inset-bottom, 0px)));background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:14px;z-index:40;display:flex;align-items:center;gap:12px;animation:rise .2s ease}
 .toast span{flex:1}
 .toast button{border:0;background:transparent;color:var(--primary-soft);font-weight:700}
@@ -1031,9 +1046,10 @@ function openSettings(){
     <button class="btn ghost block" style="margin-top:10px" data-x="test">${esc(t("test_btn"))}</button>
    </div>`:`<p class="note">${esc(t("browser_note"))}</p>`}
    <div class="settings-group"><h4>${esc(t("s_backup"))}</h4>
-    <p class="note" style="margin-top:0">${esc(t("backup_note"))}</p>
+    <p class="note" style="margin-top:0">${esc(t("backup_note"))} ${esc(t("backup_enc_note"))}</p>
     <div class="actions"><button class="btn secondary" data-x="backup">${esc(t("backup_export"))}</button><button class="btn ghost" data-x="restore">${esc(t("backup_load"))}</button></div>
    </div>
+   ${lockSettingsHtml()}
    <div class="settings-group"><h4>${esc(t("s_about"))}</h4>${disclaimerHtml()}</div>
    <button class="btn block" data-x="save">${esc(t("done"))}</button>`, sh=>{
     const q=s=>sh.querySelector(s);
@@ -1042,6 +1058,17 @@ function openSettings(){
       update(d=>{ d.settings.repeatEnabled=q("#s-rep").checked; d.settings.repeatMinutes=clamp(q("#s-repmin").value,5,120,15);
         d.settings.maxRepeats=clamp(q("#s-max").value,1,10,3); d.settings.snoozeMinutes=clamp(q("#s-snz").value,5,240,15); });
     }
+    const sl=q("#s-lock"), sb=q("#s-bio");
+    if(sl) sl.onchange=()=>{
+      saveSettings();
+      if(sl.checked) askNewLockPassword(openSettings);
+      else { update(d=>{ delete d.settings.lock; d.settings.lockBio=false; }); openSettings(); }
+    };
+    if(sb) sb.onchange=async ()=>{
+      if(sb.checked && !(await deviceAuth())){ sb.checked=false; return; }   // confirm once that it works
+      update(d=>{ d.settings.lockBio=sb.checked; });
+    };
+    if(!LOCK.info && hasNativeCalls()) getUnlockInfo().then(()=>{ if(S.sheet && sh.isConnected && q("#s-lock")) openSettings(); });
     q("#s-lang").onchange=e=>{
       saveSettings();
       update(d=>{ d.settings.language=e.target.value; });
@@ -1054,11 +1081,222 @@ function openSettings(){
       else if(x==="exact"){ NATIVE.openExactAlarmSettings(); closeSheet(); }
       else if(x==="battery"){ NATIVE.openBatterySettings(); closeSheet(); }
       else if(x==="test"){ saveSettings(); NATIVE.testReminder(); toast(t("test_toast")); }
-      else if(x==="backup"){ saveSettings(); const d=loadData(); exportFile(`pilltracker-backup-${today()}.json`,"application/json",JSON.stringify(d,null,1)); }
+      else if(x==="backup"){ saveSettings(); exportBackup(); }
+      else if(x==="lockpw"){ saveSettings(); askNewLockPassword(openSettings); }
       else if(x==="restore"){ if(NATIVE) NATIVE.importFile(); else browserImport(); }
       else if(x==="terms") openUrl(SITE+"terms.html");
     };
   });
+}
+
+/* ---------- Native calls and encryption ----------
+   Backups and the app password use PBKDF2-HMAC-SHA256 and AES-256-GCM. In the apps this runs natively
+   (identical code on Android and iOS); in a plain browser it falls back to WebCrypto with the same format. */
+const PENDING = {}; let CALL_ID = 0;
+window.__ptCb = (id, ok, res) => { const p=PENDING[id]; if(!p) return; delete PENDING[id]; ok ? p.res(res) : p.rej(new Error(res)); };
+function hasNativeCalls(){ return !!(NATIVE && typeof NATIVE.call==="function"); }
+function nativeCall(op, args){
+  return new Promise((res, rej)=>{
+    const id="c"+(++CALL_ID); PENDING[id]={res, rej};
+    try{ NATIVE.call(id, op, JSON.stringify(args||{})); }catch(e){ delete PENDING[id]; rej(e); }
+  });
+}
+const B64 = {
+  enc(u8){ let s=""; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null, u8.subarray(i,i+0x8000)); return btoa(s); },
+  dec(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+};
+function randomB64(n){ const u=new Uint8Array(n); crypto.getRandomValues(u); return B64.enc(u); }
+/* Every platform hashes the same ASCII text: hex of the UTF-8 bytes of the (NFC-normalised) password. */
+function pwPrep(pw){ return Array.from(new TextEncoder().encode(String(pw).normalize("NFC")), b=>b.toString(16).padStart(2,"0")).join(""); }
+async function webKeyBits(pw, salt, iter){
+  const base=await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt:B64.dec(salt), iterations:iter}, base, 256));
+}
+async function webAesKey(pw, salt, iter, use){
+  return crypto.subtle.importKey("raw", await webKeyBits(pw, salt, iter), "AES-GCM", false, [use]);
+}
+const CRY = {
+  async kdf(pw, salt, iter){
+    const p=pwPrep(pw);
+    if(hasNativeCalls()) return nativeCall("kdf",{pw:p, salt, iter});
+    return B64.enc(await webKeyBits(p, salt, iter));
+  },
+  async seal(pw, salt, iv, iter, text){
+    const p=pwPrep(pw);
+    if(hasNativeCalls()) return nativeCall("seal",{pw:p, salt, iv, iter, text});
+    const k=await webAesKey(p, salt, iter, "encrypt");
+    return B64.enc(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv:B64.dec(iv)}, k, new TextEncoder().encode(text))));
+  },
+  async open(pw, salt, iv, iter, data){
+    const p=pwPrep(pw);
+    if(hasNativeCalls()) return nativeCall("open",{pw:p, salt, iv, iter, data});
+    const k=await webAesKey(p, salt, iter, "decrypt");
+    try{ return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:B64.dec(iv)}, k, B64.dec(data))); }
+    catch(e){ throw new Error("badpass"); }
+  }
+};
+const BACKUP_ITER = 310000, LOCK_ITER = 150000, BACKUP_MIN = 8, LOCK_MIN = 4;
+async function encryptBackup(json, pw){
+  const salt=randomB64(16), iv=randomB64(12);
+  const data=await CRY.seal(pw, salt, iv, BACKUP_ITER, json);
+  return JSON.stringify({pilltracker:"encrypted-backup", version:1, cipher:"AES-256-GCM", kdf:"PBKDF2-HMAC-SHA256",
+    password:"hex of UTF-8 (NFC)", iterations:BACKUP_ITER, salt, iv, data}, null, 1);
+}
+function isEncryptedBackup(o){ return !!(o && o.pilltracker==="encrypted-backup" && o.data && o.salt && o.iv); }
+async function decryptBackup(o, pw){ return CRY.open(pw, o.salt, o.iv, o.iterations|0, o.data); }
+
+/* A sheet asking for a password. With repeat=true it asks twice (for a new password). check(pw) returns an error text or "". */
+function passwordSheet({title, text, okLabel, repeat, min, check, onDone, onCancel}){
+  openSheet(`<h3>${esc(title)}</h3>${text?`<p class="note" style="margin-top:0">${esc(text)}</p>`:""}
+    <form id="pw-form" autocomplete="off">
+      <div class="field"><label for="pw-1">${esc(t("pw"))}</label><input id="pw-1" class="input" type="password" autocomplete="${repeat?"new-password":"current-password"}">
+        ${min?`<div class="hint">${esc(t("pw_min",{n:min}))}</div>`:""}</div>
+      ${repeat?`<div class="field"><label for="pw-2">${esc(t("pw_repeat"))}</label><input id="pw-2" class="input" type="password" autocomplete="new-password"></div>`:""}
+      <p class="note" id="pw-err" role="alert" style="color:var(--bad)"></p>
+      <div class="actions"><button type="button" class="btn ghost" data-x="cancel">${esc(t("cancel"))}</button><button type="submit" class="btn" id="pw-ok">${esc(okLabel)}</button></div>
+    </form>`, sh=>{
+    const q=s=>sh.querySelector(s), err=q("#pw-err"), ok=q("#pw-ok");
+    setTimeout(()=>{ try{ q("#pw-1").focus(); }catch(e){} }, 250);
+    q("[data-x=cancel]").onclick=()=>{ closeSheet(); if(onCancel) onCancel(); };
+    q("#pw-form").onsubmit=async e=>{
+      e.preventDefault(); if(ok.disabled) return;
+      const p1=q("#pw-1").value;
+      if(min && p1.length<min){ err.textContent=t("pw_min",{n:min}); return; }
+      if(repeat && p1!==q("#pw-2").value){ err.textContent=t("pw_mismatch"); return; }
+      err.textContent=""; ok.disabled=true; const label=ok.textContent; ok.textContent=t("working");
+      try{
+        const msg = check ? await check(p1) : "";
+        if(msg){ err.textContent=msg; ok.disabled=false; ok.textContent=label; q("#pw-1").select(); return; }
+        closeSheet(); onDone(p1);
+      }catch(x){ err.textContent=t("crypto_fail"); ok.disabled=false; ok.textContent=label; }
+    };
+  });
+}
+
+function backupData(){
+  const d=JSON.parse(JSON.stringify(loadData()));
+  delete d.settings.lock; delete d.settings.lockBio;   // the app password belongs to this phone, not to the backup
+  return JSON.stringify(d, null, 1);
+}
+function exportBackup(){
+  let out=null;
+  passwordSheet({title:t("enc_title"), text:t("enc_text"), okLabel:t("enc_save"), repeat:true, min:BACKUP_MIN,
+    check: async pw=>{ out=await encryptBackup(backupData(), pw); return ""; },
+    onDone: ()=>exportFile(`pilltracker-backup-${today()}.json`, "application/json", out)});
+}
+function restoreBackup(d){
+  if(!d || !Array.isArray(d.meds) || !Array.isArray(d.log)){ toast(t("invalid_backup")); return; }
+  confirmSheet(t("load_backup_q"), t("load_backup_text",{m:d.meds.length, e:d.log.length}), t("load"), ()=>{
+    const cur=S.data.settings, n=normalize(d);
+    // keep this phone's app lock as it is
+    if(cur.lock) n.settings.lock=cur.lock; else delete n.settings.lock;
+    n.settings.lockBio=!!cur.lockBio;
+    saveData(n); S.data=n; applyLang(); render(); toast(t("backup_loaded"));
+  });
+}
+
+/* ---------- App lock ---------- */
+const LOCK = { locked:false, hiddenAt:0, busy:false, info:null };
+const LOCK_GRACE_MS = 60000;
+const LOCK_ICON = `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+function lockEnabled(){ const l=S.data && S.data.settings.lock; return !!(l && l.hash && l.salt); }
+function getUnlockInfo(){
+  if(!hasNativeCalls()) return Promise.resolve(LOCK.info={bio:false, device:false, name:""});
+  return nativeCall("bioinfo").then(r=>{ try{ LOCK.info=JSON.parse(r); }catch(e){ LOCK.info={bio:false,device:false,name:""}; } return LOCK.info; })
+    .catch(()=>LOCK.info={bio:false, device:false, name:""});
+}
+function bioLabel(){ const n=LOCK.info && LOCK.info.name; return n ? t("lock_bio_named",{name:n}) : t("lock_bio"); }
+async function setLockPassword(pw){
+  const salt=randomB64(16), hash=await CRY.kdf(pw, salt, LOCK_ITER);
+  update(d=>{ d.settings.lock={salt, hash, iter:LOCK_ITER}; });
+}
+async function checkLockPassword(pw){
+  const l=S.data.settings.lock; if(!l) return true;
+  return (await CRY.kdf(pw, l.salt, l.iter||LOCK_ITER)) === l.hash;
+}
+function deviceAuth(){
+  if(!hasNativeCalls()) return Promise.resolve(false);
+  LOCK.busy=true;
+  return nativeCall("auth",{reason:t("lock_reason")}).then(()=>true, ()=>false).finally(()=>{ LOCK.busy=false; });
+}
+function setInert(on){ for(const el of document.body.children){ if(el.id!=="lock" && el.tagName!=="SCRIPT") el.inert=on; } }
+function showLock(auto){
+  LOCK.locked=true;
+  let el=document.getElementById("lock");
+  if(!el){ el=document.createElement("div"); el.id="lock"; document.body.appendChild(el); }
+  el.className="lock"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","lock-h");
+  setInert(true);
+  const draw=()=>{
+    const info=LOCK.info||{}, bio=!!(S.data.settings.lockBio && info.bio);
+    el.innerHTML=`<div class="lock-in">
+      <div class="lock-icon" aria-hidden="true">${LOCK_ICON}</div>
+      <h2 id="lock-h">${esc(t("lock_title"))}</h2>
+      <form id="lock-form" autocomplete="off">
+        <input id="lock-pw" class="input" type="password" autocomplete="current-password" aria-label="${esc(t("pw"))}" placeholder="${esc(t("pw"))}">
+        <p class="lock-err" id="lock-err" role="alert"></p>
+        <button class="btn block" type="submit" id="lock-ok">${esc(t("lock_unlock"))}</button>
+      </form>
+      ${bio?`<button class="btn secondary block" data-l="bio">${esc(bioLabel())}</button>`:""}
+      <button class="linkish" data-l="forgot">${esc(t("lock_forgot"))}</button>
+      <div id="lock-help"></div>
+    </div>`;
+    const pw=el.querySelector("#lock-pw"), err=el.querySelector("#lock-err"), ok=el.querySelector("#lock-ok");
+    el.querySelector("#lock-form").onsubmit=async e=>{
+      e.preventDefault(); if(ok.disabled || !pw.value) return;
+      ok.disabled=true; ok.textContent=t("working");
+      let good=false; try{ good=await checkLockPassword(pw.value); }catch(x){}
+      if(good){ unlock(); return; }
+      ok.disabled=false; ok.textContent=t("lock_unlock"); err.textContent=t("pw_wrong"); pw.value="";
+      el.querySelector(".lock-in").classList.remove("shake"); void el.offsetWidth; el.querySelector(".lock-in").classList.add("shake");
+      pw.focus();
+    };
+    el.onclick=async e=>{
+      const b=e.target.closest("[data-l]"); if(!b) return;
+      if(b.dataset.l==="bio" || b.dataset.l==="device"){ if(await deviceAuth()) unlock(); }
+      else if(b.dataset.l==="forgot"){
+        const help=el.querySelector("#lock-help");
+        help.innerHTML = info.device
+          ? `<p class="note">${esc(t("lock_forgot_text"))}</p><button class="btn secondary block" data-l="device">${esc(t("lock_device_btn"))}</button>`
+          : `<p class="note">${esc(t("lock_forgot_none"))}</p>`;
+      }
+    };
+    return {bio, pw};
+  };
+  const first=draw();
+  const go=r=>{ if(!LOCK.locked) return; if(r.bio && auto) setTimeout(()=>{ if(LOCK.locked && !LOCK.busy) deviceAuth().then(okk=>{ if(okk) unlock(); }); }, 350); else if(!r.bio) { try{ r.pw.focus(); }catch(e){} } };
+  if(LOCK.info) go(first); else getUnlockInfo().then(()=>{ if(LOCK.locked) go(draw()); });
+}
+function unlock(){
+  LOCK.locked=false;
+  const el=document.getElementById("lock"); if(el) el.remove();
+  setInert(false);
+  document.documentElement.classList.remove("veiled");
+}
+window.ptLife = ev => {
+  if(ev==="pause"){
+    if(LOCK.busy) return;                // the system prompt itself pauses the app
+    LOCK.hiddenAt=Date.now();
+    if(lockEnabled()) document.documentElement.classList.add("veiled");
+  } else if(ev==="resume"){
+    document.documentElement.classList.remove("veiled");
+    if(LOCK.busy || LOCK.locked || !lockEnabled()) return;
+    if(LOCK.hiddenAt && Date.now()-LOCK.hiddenAt > LOCK_GRACE_MS) showLock(true);   // an open form stays behind the lock
+  }
+};
+function lockSettingsHtml(){
+  const st=S.data.settings, on=lockEnabled(), info=LOCK.info||{};
+  return `<div class="settings-group"><h4>${esc(t("s_lock"))}</h4>
+    <p class="note" style="margin-top:0">${esc(t("lock_note"))}</p>
+    <div class="switch-row"><div class="t">${esc(t("lock_on"))}</div><label class="switch"><input type="checkbox" id="s-lock" ${on?"checked":""}><span></span></label></div>
+    ${on && info.bio?`<div class="switch-row"><div class="t">${esc(bioLabel())}</div><label class="switch"><input type="checkbox" id="s-bio" ${st.lockBio?"checked":""}><span></span></label></div>`:""}
+    ${on?`<button class="btn ghost block" style="margin-top:10px" data-x="lockpw">${esc(t("lock_change"))}</button>`:""}
+    ${on && hasNativeCalls() && LOCK.info && !info.device?`<p class="note">${esc(t("lock_no_device_warn"))}</p>`:""}
+  </div>`;
+}
+function askNewLockPassword(after){
+  passwordSheet({title:t("lock_set_title"), text:t("lock_set_text"), okLabel:t("save"), repeat:true, min:LOCK_MIN,
+    check: async pw=>{ await setLockPassword(pw); return ""; },
+    onDone: ()=>{ toast(t("saved")); if(after) after(); }, onCancel: after});
 }
 
 /* ---------- Export / import ---------- */
@@ -1087,16 +1325,24 @@ function browserImport(){
 }
 window.onImportFile = text => {
   let d; try{ d=JSON.parse(text); }catch(e){ toast(t("invalid_backup")); return; }
-  if(!d || !Array.isArray(d.meds) || !Array.isArray(d.log)){ toast(t("invalid_backup")); return; }
   closeSheet();
-  confirmSheet(t("load_backup_q"), t("load_backup_text",{m:d.meds.length, e:d.log.length}), t("load"), ()=>{
-    const n=normalize(d); saveData(n); S.data=n; applyLang(); render(); toast(t("backup_loaded"));
-  });
+  if(isEncryptedBackup(d)){
+    let plain=null;
+    passwordSheet({title:t("dec_title"), text:t("dec_text"), okLabel:t("dec_btn"),
+      check: async pw=>{
+        try{ plain=JSON.parse(await decryptBackup(d, pw)); return ""; }
+        catch(e){ return e && e.message==="badpass" ? t("pw_wrong") : t("invalid_backup"); }
+      },
+      onDone: ()=>restoreBackup(plain)});
+    return;
+  }
+  restoreBackup(d);   // older, unencrypted backups can still be loaded
 };
 
 /* ---------- Native hooks ---------- */
 window.appRefresh = () => { S.data = loadData(); applyLang(); if(S.tab==="today" && S.day>today()) S.day=today(); if(!S.sheet) render(); };
 window.handleBack = () => {
+  if(LOCK.locked) return false;
   if(S.sheet){ if(S.blocking) return false; closeSheet(); return true; }
   if(S.tab!=="today" || S.day!==today()){ S.tab="today"; S.day=today(); render(); return true; }
   return false;
@@ -1112,6 +1358,8 @@ window.handleBack = () => {
 setInterval(()=>{ if(!S.sheet && S.tab==="today") render(); }, 60000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) window.appRefresh(); });
 
+if(hasNativeCalls()) getUnlockInfo();
+if(lockEnabled() && !window.__ptStart) showLock(true);
 render();
 if((S.data.settings.termsAccepted|0) < TERMS_VERSION && !window.__ptStart) openDisclaimer();
 </script>

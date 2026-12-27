@@ -88,6 +88,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         Reminders.reschedule { WebViewController.current?.pushData() }
     }
 
+    func sceneWillResignActive(_ scene: UIScene) {
+        WebViewController.current?.lifecycle("pause")
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        WebViewController.current?.lifecycle("resume")
+    }
+
     func sceneDidEnterBackground(_ scene: UIScene) {
         AppDelegate.scheduleRefresh()
     }

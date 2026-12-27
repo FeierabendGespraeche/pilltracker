@@ -1,4 +1,8 @@
-**Neu in Version 1.7**
+**Neu in Version 1.8**
+- Sicherungen werden jetzt mit einem eigenen Passwort verschlüsselt (AES-256). Ohne das Passwort lässt sich die Datei nicht lesen. Ältere, unverschlüsselte Sicherungen lassen sich weiterhin laden.
+- App-Sperre (Einstellungen → App-Sperre): Passwort beim Öffnen und nach einer Minute im Hintergrund, auf Wunsch Entsperren mit Fingerabdruck, Gesicht oder Face ID. Passwort vergessen? Dann entsperrt die Bildschirmsperre des Handys.
+
+**Aus Version 1.7**
 - Neuer Kalender in der Statistik: ein Monat pro Seite, mit Wischen oder Pfeilen durch die gesamte Einnahme-Geschichte blättern. Jeder Tag zeigt farbig, wie vollständig er war, und mit Punkten jede einzelne Einnahme (genommen, verpasst, übersprungen).
 - Tippen auf einen Tag zeigt, was wann genommen wurde und was nicht. Von dort lassen sich Einträge bearbeiten oder der Tag im Tagesplan öffnen.
 

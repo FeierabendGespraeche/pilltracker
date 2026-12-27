@@ -1,0 +1,10 @@
+const {subtle}=globalThis.crypto;
+const hex=pw=>Array.from(new TextEncoder().encode(pw.normalize("NFC")),b=>b.toString(16).padStart(2,"0")).join("");
+const b64=u=>Buffer.from(u).toString("base64"), d64=s=>new Uint8Array(Buffer.from(s,"base64"));
+const pw="Grüße 123 ü€", salt=b64(Uint8Array.from({length:16},(_,i)=>i*7)), iv=b64(Uint8Array.from({length:12},(_,i)=>200-i)), iter=1000;
+const text='{"meds":[{"name":"Vitamin D3 – 1000 IE"}],"log":[]}';
+const base=await subtle.importKey("raw",new TextEncoder().encode(hex(pw)),"PBKDF2",false,["deriveBits"]);
+const bits=new Uint8Array(await subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:d64(salt),iterations:iter},base,256));
+const k=await subtle.importKey("raw",bits,"AES-GCM",false,["encrypt"]);
+const ct=b64(new Uint8Array(await subtle.encrypt({name:"AES-GCM",iv:d64(iv)},k,new TextEncoder().encode(text))));
+console.log(JSON.stringify({pw:hex(pw),salt,iv,iter,text,kdf:b64(bits),ct}));
