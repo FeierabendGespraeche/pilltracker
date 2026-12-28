@@ -40,10 +40,12 @@ ALLES AUF EINEN BLICK
 • Die Tagesansicht zeigt, was schon erledigt ist und was als Nächstes kommt
 • Vergessene Einträge lassen sich mit Uhrzeit nachtragen
 • Dosis und Hinweise wie „zum Essen“ oder „nüchtern“ für jedes Mittel
+• Symbol und Farbe passend zur Tablette, Kapsel, Spritze oder zum Spray
 
 VERLAUF UND STATISTIK
 • Jede Einnahme mit Uhrzeit und Abweichung von der geplanten Zeit
-• Einnahmetreue in Prozent, Kalender der letzten Wochen und Auswertung pro Mittel
+• Einnahmetreue in Prozent und Auswertung pro Mittel
+• Monatskalender über die gesamte Geschichte: Tag antippen und sehen, was genommen wurde und was nicht
 • Export als CSV-Datei, z. B. für den Arzttermin
 
 IN DEINER SPRACHE
