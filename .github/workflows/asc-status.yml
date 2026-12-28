@@ -1,0 +1,38 @@
+name: App-Store-Status
+# Shows what App Store Connect knows about the uploaded builds (processing state, errors). Start by hand.
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Builds bei Apple abfragen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os, time, json, jwt, requests
+          tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600,
+                            "aud": "appstoreconnect-v1"}, os.environ["P8"], algorithm="ES256",
+                           headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          H = {"Authorization": "Bearer " + tok}
+          B = "https://api.appstoreconnect.apple.com"
+          def get(path):
+              r = requests.get(B + path, headers=H, timeout=60)
+              print(f"--- GET {path} -> {r.status_code}")
+              try: return r.json()
+              except Exception: print(r.text[:2000]); return {}
+          apps = get("/v1/apps?filter[bundleId]=com.feierabendgespraeche.pilltracker")
+          for a in apps.get("data", []):
+              print("App:", a["id"], a["attributes"].get("name"), a["attributes"].get("bundleId"))
+              b = get(f"/v1/builds?filter[app]={a['id']}&sort=-uploadedDate&limit=10")
+              for x in b.get("data", []):
+                  at = x["attributes"]
+                  print("Build", at.get("version"), at.get("processingState"), at.get("uploadedDate"), "expired" if at.get("expired") else "")
+              if not b.get("data"): print("Keine Builds gelistet.")
+              u = get(f"/v1/apps/{a['id']}/buildUploads?limit=10")
+              print(json.dumps(u, indent=1)[:6000])
+          if not apps.get("data"): print(json.dumps(apps, indent=1)[:3000])
+          PY
