@@ -15,7 +15,7 @@ Alles hier kommt in App Store Connect unter **Apps → Pill Tracker**. Primäre 
 | Sekundäre Kategorie | Gesundheit und Fitness |
 | Preis | Kostenlos |
 | Inhaltsrechte | Enthält keine Inhalte Dritter |
-| Copyright | `2026 Jakob Widder` |
+| Copyright | `2026 Feierabend Gespräche` |
 
 Der Name im App Store muss eindeutig sein. Auf dem Home-Bildschirm steht unabhängig davon immer „Pill Tracker“.
 
