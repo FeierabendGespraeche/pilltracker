@@ -76,3 +76,9 @@ Mit einer kostenlosen Apple-ID muss die App alle 7 Tage neu signiert werden (Sid
 **Daten bei Updates:** Paketname `com.einnahme.tracker` (Android) und Bundle-ID `com.feierabendgespraeche.pilltracker` (iOS) nie ändern. Android-Releases werden mit dem Schlüssel aus den GitHub-Secrets signiert.
 
 **Selbst bauen:** Android: Ordner `android/` in Android Studio öffnen. iOS (Mac): `brew install xcodegen`, in `ios/` den Befehl `xcodegen` ausführen und das Projekt in Xcode öffnen.
+
+## Lizenz
+
+Copyright 2026 Feierabend Gespräche. Der Quellcode steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md): Ansehen, privat nutzen und für nicht-kommerzielle Zwecke verändern ist erlaubt, kommerzielle Nutzung nicht. Name und Symbol von „Pill Tracker“ sind von der Lizenz nicht erfasst.
+
+Enthaltene Fremdbestandteile behalten ihre eigene Lizenz, etwa der Gradle-Wrapper (`android/gradlew*`, `android/gradle/wrapper/`, Apache License 2.0).
