@@ -1,4 +1,7 @@
-**Neu in Version 1.8**
+**Neu in Version 1.9**
+- Der Hinweis zur Haftung beim Start ist jetzt genauso formuliert wie die Nutzungsbedingungen und muss einmal neu bestätigt werden.
+
+**Aus Version 1.8**
 - Sicherungen werden jetzt mit einem eigenen Passwort verschlüsselt (AES-256). Ohne das Passwort lässt sich die Datei nicht lesen. Ältere, unverschlüsselte Sicherungen lassen sich weiterhin laden.
 - App-Sperre (Einstellungen → App-Sperre): Passwort beim Öffnen und nach einer Minute im Hintergrund, auf Wunsch Entsperren mit Fingerabdruck, Gesicht oder Face ID. Passwort vergessen? Dann entsperrt die Bildschirmsperre des Handys.
 

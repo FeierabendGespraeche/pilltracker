@@ -322,7 +322,7 @@ function isLight(c){
   const n=parseInt(c.slice(1),16), f=v=>{v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4);};
   return .2126*f(n>>16&255) + .7152*f(n>>8&255) + .0722*f(n&255) > .6;
 }
-const TERMS_VERSION = 1;
+const TERMS_VERSION = 2;   // 2: liability text aligned with the terms of use (Dec 2026)
 const SITE = "https://feierabendgespraeche.github.io/pilltracker/";
 
 function emptyData(){

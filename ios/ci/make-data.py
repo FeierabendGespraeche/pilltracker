@@ -56,7 +56,7 @@ if mode in ("sample", "store"):
                     "takenAt": ts(today - dt.timedelta(days=2), "16:20"), "status": "taken", "source": "app"})
     data = {"version": 1, "meds": meds, "log": log,
             "settings": {"repeatEnabled": True, "repeatMinutes": 15, "maxRepeats": 3, "snoozeMinutes": 15,
-                         "language": sys.argv[2] if len(sys.argv) > 2 else "de", "termsAccepted": 1}}
+                         "language": sys.argv[2] if len(sys.argv) > 2 else "de", "termsAccepted": 2}}
 else:
     random.seed(7)
     def rand_time():
