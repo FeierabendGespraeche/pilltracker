@@ -92,6 +92,8 @@ Ist bereits in der App hinterlegt (`ITSAppUsesNonExemptEncryption = NO`). App St
 
 Auf Englisch, weil die Prüfer international arbeiten. Kein Demo-Konto nötig: Häkchen bei „Sign-in required“ entfernen.
 
+Für eine öffentliche Veröffentlichung statt „unlisted“ den ersten Absatz ersetzen durch: `Pill Tracker is a free personal medication and supplement reminder.`
+
 ```
 Pill Tracker is a personal medication and supplement reminder. It is intended for UNLISTED distribution: we will share it via direct link with a small group of family and friends, and have submitted the unlisted app distribution request.
 
