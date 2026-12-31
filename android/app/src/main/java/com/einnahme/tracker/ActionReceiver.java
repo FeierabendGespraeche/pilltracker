@@ -18,7 +18,11 @@ public class ActionReceiver extends BroadcastReceiver {
         String slot = intent.getStringExtra("slot");
         String action = intent.getAction();
         if (medId == null || slot == null || action == null) return;
+        handle(c, action, medId, slot);
+    }
 
+    /** Records the answer to a reminder; used by the notification buttons and the full-screen reminder. */
+    static void handle(Context c, String action, String medId, String slot) {
         Notifier.cancel(c, medId, slot);
         Alarms.cancelRemind(c, medId, slot);
 
