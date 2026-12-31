@@ -43,12 +43,15 @@ public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 10;
     private static final int REQ_IMPORT = 11;
     private static final int REQ_AUTH = 12;
+    private static final int REQ_SPEECH = 13;
     private static WeakReference<MainActivity> current = new WeakReference<MainActivity>(null);
 
     private WebView web;
     private FrameLayout root;
     private String pendingExport;
     private String pendingAuth;
+    private String pendingSpeech;
+    private Voice voice;
     private int insetTop, insetBottom;
     private float density = 1f;
 
@@ -181,6 +184,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (current.get() == this) current = new WeakReference<MainActivity>(null);
+        if (voice != null) voice.shutdown();
         if (web != null) {
             web.destroy();
             web = null;
@@ -244,6 +248,15 @@ public class MainActivity extends Activity {
             }
             pendingExport = null;
             js("window.onExportDone && onExportDone(" + ok + ")");
+        } else if (requestCode == REQ_SPEECH) {
+            String id = pendingSpeech;
+            pendingSpeech = null;
+            java.util.ArrayList<String> heard = (resultCode == RESULT_OK && data != null)
+                    ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;
+            if (id != null) {
+                if (heard != null && !heard.isEmpty()) reply(id, true, heard.get(0));
+                else reply(id, false, "nothing");
+            }
         } else if (requestCode == REQ_AUTH) {
             String id = pendingAuth;
             pendingAuth = null;
@@ -295,6 +308,9 @@ public class MainActivity extends Activity {
                 o.put("platform", "android");
                 o.put("nextAlarm", Alarms.nextPlanned(MainActivity.this));
                 o.put("lastError", Alarms.lastError(MainActivity.this));
+                // Android 14+: full-screen reminders need a special permission the user can turn off
+                o.put("fullScreenAllowed", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent());
+                o.put("voice", true);
             } catch (JSONException ignored) {
             }
             return o.toString();
@@ -308,6 +324,17 @@ public class MainActivity extends Activity {
                     Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
                     startSafely(i);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openFullScreenSettings() {
+            if (Build.VERSION.SDK_INT < 34) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startSafely(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())));
                 }
             });
         }
@@ -352,6 +379,15 @@ public class MainActivity extends Activity {
          */
         @JavascriptInterface
         public void call(final String id, final String op, final String args) {
+            if ("listen".equals(op) || "speak".equals(op) || "hush".equals(op)) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        voiceCall(id, op, args);
+                    }
+                });
+                return;
+            }
             if ("auth".equals(op)) {
                 runOnUiThread(new Runnable() {
                     @Override
@@ -431,6 +467,44 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+    }
+
+    /** Speech input (the phone's own speech recognition screen) and reading aloud, for the easy view. */
+    private void voiceCall(final String id, String op, String args) {
+        JSONObject a;
+        try {
+            a = new JSONObject(args == null ? "{}" : args);
+        } catch (JSONException e) {
+            a = new JSONObject();
+        }
+        if ("hush".equals(op)) {
+            if (voice != null) voice.stop();
+            reply(id, true, "ok");
+        } else if ("speak".equals(op)) {
+            if (voice == null) voice = new Voice(this);
+            voice.speak(a.optString("text"), a.optString("lang"), new Runnable() {
+                @Override
+                public void run() {
+                    reply(id, true, "ok");
+                }
+            });
+        } else {
+            if (voice != null) voice.stop();
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            String lang = a.optString("lang");
+            if (!lang.isEmpty()) i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+            String prompt = a.optString("prompt");
+            if (!prompt.isEmpty()) i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt);
+            try {
+                pendingSpeech = id;
+                startActivityForResult(i, REQ_SPEECH);
+            } catch (Throwable e) {
+                pendingSpeech = null;
+                reply(id, false, "unavailable");
+            }
         }
     }
 

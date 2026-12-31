@@ -79,7 +79,11 @@ final class Notifier {
 
         int snooze = Math.max(5, settings.optInt("snoozeMinutes", 15));
         Icon icon = Icon.createWithResource(c, R.drawable.ic_stat_pill);
-        Notification n = new Notification.Builder(c, CHANNEL)
+        // Easy view: the reminder opens as a full-screen page with two large buttons (also over the lock screen).
+        boolean easy = settings.optBoolean("simpleMode", false);
+        boolean fullScreen = easy && settings.optBoolean("fullScreen", true);
+        PendingIntent big = easy ? ReminderActivity.intent(c, medId, slot) : null;
+        Notification.Builder b = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_pill)
                 .setColor(color(med))
                 .setContentTitle(med.optString("name", "Pill Tracker"))
@@ -87,14 +91,17 @@ final class Notifier {
                 .setSubText(sub)
                 .setWhen(Schedule.slotEpoch(slot))
                 .setShowWhen(true)
-                .setCategory(Notification.CATEGORY_REMINDER)
+                .setCategory(fullScreen ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(false)
-                .setContentIntent(openApp(c))
+                .setContentIntent(big != null ? big : openApp(c))
                 .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_taken"), action(c, ActionReceiver.ACTION_TAKEN, medId, slot)).build())
-                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_later", "n", String.valueOf(snooze)), action(c, ActionReceiver.ACTION_SNOOZE, medId, slot)).build())
-                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_skip"), action(c, ActionReceiver.ACTION_SKIP, medId, slot)).build())
-                .build();
+                .addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_later", "n", String.valueOf(snooze)), action(c, ActionReceiver.ACTION_SNOOZE, medId, slot)).build());
+        if (!easy) {
+            b.addAction(new Notification.Action.Builder(icon, I18n.t(c, settings, "n_skip"), action(c, ActionReceiver.ACTION_SKIP, medId, slot)).build());
+        }
+        if (fullScreen) b.setFullScreenIntent(big, true);
+        Notification n = b.build();
         try {
             nm(c).notify(tag(medId, slot), ID, n);
         } catch (SecurityException ignored) {
