@@ -76,6 +76,12 @@ jobs:
             cp out/legacy-only.apk out/PillTracker.apk
             echo "rotated=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Vorschau-APK ins Protokoll schreiben (nur Zweige preview/…)
+        if: startsWith(github.ref, 'refs/heads/preview/')
+        run: |
+          # artifacts can't always be downloaded; the log can. Preview builds are never published as a release.
+          echo "===APK-BEGIN==="; base64 -w 76 out/PillTracker.apk; echo "===APK-END==="
+          sha256sum out/PillTracker.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
@@ -120,6 +126,8 @@ jobs:
 
   ios:
     name: iOS-App bauen und im Simulator testen
+    # Android-only preview branches (preview/…) skip the slow iOS build
+    if: "!startsWith(github.ref, 'refs/heads/preview/')"
     runs-on: macos-15-intel
     timeout-minutes: 100
     env:
@@ -338,6 +346,7 @@ jobs:
     # on a new version on main, or when started by hand ("Run workflow")
     if: >-
       always() && needs.appstore-check.outputs.ready == 'true' && needs.ios.result == 'success' &&
+      github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || needs.release.outputs.created == 'true')
     runs-on: macos-15-intel
     env:
